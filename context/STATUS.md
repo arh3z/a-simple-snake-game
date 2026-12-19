@@ -4,7 +4,7 @@
 
 - **Fase:** 0, red de seguridad
 - **Rama:** `phase-0`
-- **Siguiente tarea:** 0.3
+- **Siguiente tarea:** 0.4
 - **Bloqueos:** ninguno
 
 ## Situación del proyecto

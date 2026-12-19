@@ -1147,3 +1147,107 @@ async fn main() {
         Mode::SelfTest(path) => run_self_test(&path).await,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A game in the middle of a run, with the snake written head first.
+    fn setup(snake: &[(i32, i32)], dir: (i32, i32), food: (i32, i32)) -> Game {
+        let mut g = Game::new(42);
+        g.state = State::Playing;
+        g.snake = snake.iter().copied().collect();
+        g.dir = dir;
+        g.queued.clear();
+        g.food = food;
+        g
+    }
+
+    #[test]
+    fn wall_kills_and_head_stays_inside() {
+        let mut g = setup(&[(19, 10), (18, 10), (17, 10)], (1, 0), (0, 0));
+        g.tick();
+        assert!(matches!(g.state, State::GameOver));
+        assert!(matches!(g.death, Some(Death::Wall)));
+        assert_eq!(*g.snake.front().unwrap(), (19, 10));
+    }
+
+    #[test]
+    fn biting_own_body_kills() {
+        let mut g = setup(&[(5, 5), (5, 6), (6, 6), (6, 5), (7, 5)], (0, -1), (0, 0));
+        g.queue_dir((1, 0));
+        g.tick();
+        assert!(matches!(g.state, State::GameOver));
+        assert!(matches!(g.death, Some(Death::SelfBite)));
+    }
+
+    #[test]
+    fn tail_moves_away_so_turning_into_it_is_safe() {
+        let mut g = setup(&[(5, 5), (5, 6), (6, 6), (6, 5)], (0, -1), (0, 0));
+        g.queue_dir((1, 0));
+        g.tick();
+        assert!(matches!(g.state, State::Playing));
+        assert_eq!(*g.snake.front().unwrap(), (6, 5));
+    }
+
+    #[test]
+    fn reverse_turn_is_ignored() {
+        let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (0, 0));
+        g.queue_dir((-1, 0));
+        g.tick();
+        assert_eq!(*g.snake.front().unwrap(), (11, 10));
+    }
+
+    #[test]
+    fn third_queued_turn_is_dropped() {
+        let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (0, 0));
+        g.queue_dir((-1, 0)); // reverse: ignored
+        g.tick(); // head at (11, 10)
+        g.queue_dir((0, -1)); // up
+        g.queue_dir((-1, 0)); // left
+        g.queue_dir((0, 1)); // down: queue is full, dropped
+        g.tick();
+        g.tick();
+        g.tick();
+        assert!(matches!(g.state, State::Playing));
+        assert_eq!(*g.snake.front().unwrap(), (9, 9));
+    }
+
+    #[test]
+    fn eating_grows_scores_and_spawns_food() {
+        let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (11, 10));
+        g.tick();
+        assert_eq!(g.snake.len(), 4);
+        assert_eq!(g.score, 10);
+        assert_eq!(g.foods, 1);
+        assert!(!g.snake.contains(&g.food));
+    }
+
+    #[test]
+    fn speed_curve_matches_spec() {
+        let cases: [(u32, f32); 6] = [
+            (0, 0.140),
+            (1, 0.1365),
+            (10, 0.105),
+            (21, 0.0665),
+            (22, 0.065),
+            (397, 0.065),
+        ];
+        for (apples, seconds) in cases {
+            let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (11, 10));
+            g.start_run();
+            g.foods = apples.saturating_sub(1);
+            g.snake = VecDeque::from([(10, 10), (9, 10), (8, 10)]);
+            if apples > 0 {
+                g.food = (11, 10);
+                g.dir = (1, 0);
+                g.tick();
+            }
+            assert!(
+                (g.tick_interval - seconds).abs() < 1e-5,
+                "{apples} apples: {} != {seconds}",
+                g.tick_interval
+            );
+        }
+    }
+}
