@@ -7,6 +7,9 @@
 - **Rama:** `phase-5`, creada desde `main` (0516c70).
 - **Siguiente tarea:** 5.2 (comprobar la versión web en Chrome).
 - **Bloqueos:**
+  - **Compilado para `wasm32` en el PC de Rares** (`cargo build --release --target wasm32-unknown-unknown`).
+    Dio un aviso de import sin usar en `record.rs`, corregido en el commit de esta fecha. Falta la
+    prueba en Chrome, que es la que cierra 5.2.
   - **No compilado para `wasm32` aquí.** La nube no puede descargar `static.rust-lang.org` (el proxy
     lo rechaza con 403). Hay que compilar en el PC de Rares, con los comandos de `SPEC.md` (5.2).
   - **Workflows sin probar.** Nunca se han ejecutado en GitHub. Las versiones `actions/checkout@v7`,
