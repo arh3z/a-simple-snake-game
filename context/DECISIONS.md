@@ -44,3 +44,8 @@ Motivo: con una serpiente y una manzana, Bevy, Godot o un ECS añaden más de lo
 Sustituye al paso lineal de la fase 1. Motivo: lo pide `SPEC.md` y el generador ya está en `App`.
 Solo cambian las partidas posteriores a la primera; la partida de referencia no cambia.
 
+### 2026-12-19 · El arrastre de las partículas va por segundo
+
+Motivo: a 30 y 144 FPS las partículas recorrían distinto, y la tarea 3.2 lo exige. Se separa
+`world_time` (se detiene en pausa) de `time` (sigue para el texto).
+

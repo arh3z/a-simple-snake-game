@@ -74,7 +74,7 @@ pub fn draw(app: &App) {
         draw_circle(e.x - 0.8, e.y - 0.9, 1.0, Color::new(1.0, 1.0, 1.0, 0.9));
     }
     // little forked tongue flicking now and then
-    if (app.time * 2.2).fract() < 0.22 {
+    if (app.world_time * 2.2).fract() < 0.22 {
         let tip = h + d * 15.0;
         let fork = h + d * 20.0;
         let tc = Color::new(1.0, 0.45, 0.55, 0.95);
