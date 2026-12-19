@@ -1250,4 +1250,52 @@ mod tests {
             );
         }
     }
+
+    /// Automatic pilot: a loop through all 400 cells, so it never dies.
+    fn lap(c: (i32, i32)) -> (i32, i32) {
+        match c {
+            (0, 0) => (1, 0),
+            (0, _) => (0, -1),
+            (x, y) if y % 2 == 0 => {
+                if x < GRID_W - 1 {
+                    (1, 0)
+                } else {
+                    (0, 1)
+                }
+            }
+            (x, y) => {
+                if x > 1 || y == GRID_H - 1 {
+                    (-1, 0)
+                } else {
+                    (0, 1)
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pilot_wins_for_known_seeds() {
+        let cases = [
+            (1u64, (9, 13), 38719),
+            (7, (10, 5), 39413),
+            (42, (8, 11), 40899),
+        ];
+        for (seed, first_apple, steps_to_win) in cases {
+            let mut g = Game::new(seed);
+            g.start_run();
+            assert_eq!(g.food, first_apple, "seed {seed}: first apple");
+            let mut steps = 0;
+            while g.state == State::Playing {
+                let d = lap(*g.snake.front().unwrap());
+                g.queue_dir(d);
+                g.tick();
+                steps += 1;
+                assert!(steps < 100_000, "seed {seed}: pilot did not finish");
+            }
+            assert!(matches!(g.state, State::Won), "seed {seed}: not won");
+            assert_eq!(g.score, 3970, "seed {seed}: score");
+            assert_eq!(g.snake.len(), 400, "seed {seed}: length");
+            assert_eq!(steps, steps_to_win, "seed {seed}: steps");
+        }
+    }
 }
