@@ -5,14 +5,14 @@ Una rama y un pull request por fase. Un commit por tarea. El detalle de cada tar
 
 ## Fase 0: red de seguridad
 
-- [ ] 0.1 Formato y avisos de clippy
-- [ ] 0.2 Semilla desde fuera: `Game::new(seed)`
-- [ ] 0.3 Tests de las reglas actuales
-- [ ] 0.4 Partida de referencia con piloto automático
-- [ ] 0.5 Capturas opacas y opción `--gallery`
-- [ ] 0.6 Quitar `--screenshot`, `--self-test` y el código de Windows
-- [ ] 0.7 Integración continua
-- [ ] 0.8 Documentación al día
+- [x] 0.1 Formato y avisos de clippy
+- [x] 0.2 Semilla desde fuera: `Game::new(seed)`
+- [x] 0.3 Tests de las reglas actuales
+- [x] 0.4 Partida de referencia con piloto automático
+- [x] 0.5 Capturas opacas y opción `--gallery`
+- [x] 0.6 Quitar `--screenshot`, `--self-test` y el código de Windows
+- [x] 0.7 Integración continua
+- [x] 0.8 Documentación al día
 
 **Terminada cuando:** `cargo test` pasa sin abrir ventana y falla si se quitan las paredes o el
 choque con el cuerpo. La galería es idéntica antes y después de la tarea 0.6.

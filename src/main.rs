@@ -2,8 +2,8 @@
 //!
 //! Usage:
 //!   cargo run                              play the game
-//!   cargo run -- --screenshot shots/x.png  render a play frame to PNG and exit
-//!   cargo run -- --self-test check.json    run scripted checks and exit
+//!   cargo run -- --gallery shots/new       write one PNG per screen and exit
+//!   cargo test                             run the rule tests
 
 use macroquad::prelude::*;
 use std::collections::VecDeque;
@@ -15,7 +15,6 @@ const GRID_H: i32 = 20;
 const CELL: f32 = 30.0;
 const BOARD_X: f32 = 30.0;
 const BOARD_Y: f32 = 100.0;
-const HUD_H: f32 = 100.0;
 const WIN_W: i32 = 660;
 const WIN_H: i32 = 760;
 
@@ -29,23 +28,108 @@ const MAX_QUEUED: usize = 2;
 const FIXED_DT: f32 = 1.0 / 60.0;
 
 // ---------- Palette (procedural, no assets) ----------
-const C_BG: Color = Color { r: 0.043, g: 0.055, b: 0.071, a: 1.0 };
-const C_PANEL: Color = Color { r: 0.067, g: 0.086, b: 0.106, a: 1.0 };
-const C_PANEL_HI: Color = Color { r: 0.082, g: 0.106, b: 0.129, a: 1.0 };
-const C_BOARD: Color = Color { r: 0.052, g: 0.066, b: 0.082, a: 1.0 };
-const C_GRID: Color = Color { r: 0.095, g: 0.120, b: 0.148, a: 1.0 };
-const C_GRID_MAJOR: Color = Color { r: 0.125, g: 0.160, b: 0.195, a: 1.0 };
-const C_BORDER: Color = Color { r: 0.16, g: 0.22, b: 0.27, a: 1.0 };
-const C_TEXT: Color = Color { r: 0.91, g: 0.95, b: 0.97, a: 1.0 };
-const C_DIM: Color = Color { r: 0.52, g: 0.60, b: 0.67, a: 1.0 };
-const C_ACCENT: Color = Color { r: 0.42, g: 0.94, b: 0.60, a: 1.0 };
-const C_HEAD: Color = Color { r: 0.55, g: 0.98, b: 0.68, a: 1.0 };
-const C_TAIL: Color = Color { r: 0.10, g: 0.48, b: 0.29, a: 1.0 };
-const C_FOOD: Color = Color { r: 0.95, g: 0.25, b: 0.29, a: 1.0 };
-const C_FOOD_HI: Color = Color { r: 1.0, g: 0.66, b: 0.66, a: 0.85 };
-const C_GOLD: Color = Color { r: 1.0, g: 0.82, b: 0.35, a: 1.0 };
-const C_STEM: Color = Color { r: 0.48, g: 0.32, b: 0.17, a: 1.0 };
-const C_DARK: Color = Color { r: 0.015, g: 0.022, b: 0.030, a: 0.78 };
+const C_BG: Color = Color {
+    r: 0.043,
+    g: 0.055,
+    b: 0.071,
+    a: 1.0,
+};
+const C_PANEL: Color = Color {
+    r: 0.067,
+    g: 0.086,
+    b: 0.106,
+    a: 1.0,
+};
+const C_PANEL_HI: Color = Color {
+    r: 0.082,
+    g: 0.106,
+    b: 0.129,
+    a: 1.0,
+};
+const C_BOARD: Color = Color {
+    r: 0.052,
+    g: 0.066,
+    b: 0.082,
+    a: 1.0,
+};
+const C_GRID: Color = Color {
+    r: 0.095,
+    g: 0.120,
+    b: 0.148,
+    a: 1.0,
+};
+const C_GRID_MAJOR: Color = Color {
+    r: 0.125,
+    g: 0.160,
+    b: 0.195,
+    a: 1.0,
+};
+const C_BORDER: Color = Color {
+    r: 0.16,
+    g: 0.22,
+    b: 0.27,
+    a: 1.0,
+};
+const C_TEXT: Color = Color {
+    r: 0.91,
+    g: 0.95,
+    b: 0.97,
+    a: 1.0,
+};
+const C_DIM: Color = Color {
+    r: 0.52,
+    g: 0.60,
+    b: 0.67,
+    a: 1.0,
+};
+const C_ACCENT: Color = Color {
+    r: 0.42,
+    g: 0.94,
+    b: 0.60,
+    a: 1.0,
+};
+const C_HEAD: Color = Color {
+    r: 0.55,
+    g: 0.98,
+    b: 0.68,
+    a: 1.0,
+};
+const C_TAIL: Color = Color {
+    r: 0.10,
+    g: 0.48,
+    b: 0.29,
+    a: 1.0,
+};
+const C_FOOD: Color = Color {
+    r: 0.95,
+    g: 0.25,
+    b: 0.29,
+    a: 1.0,
+};
+const C_FOOD_HI: Color = Color {
+    r: 1.0,
+    g: 0.66,
+    b: 0.66,
+    a: 0.85,
+};
+const C_GOLD: Color = Color {
+    r: 1.0,
+    g: 0.82,
+    b: 0.35,
+    a: 1.0,
+};
+const C_STEM: Color = Color {
+    r: 0.48,
+    g: 0.32,
+    b: 0.17,
+    a: 1.0,
+};
+const C_DARK: Color = Color {
+    r: 0.015,
+    g: 0.022,
+    b: 0.030,
+    a: 0.78,
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum State {
@@ -73,21 +157,6 @@ struct Controls {
     restart: bool,
 }
 
-/// What the HUD actually drew on the last frame (used by --self-test).
-#[derive(Default, Clone)]
-struct HudReport {
-    score: bool,
-    best: bool,
-    length: bool,
-    speed: bool,
-    hints: bool,
-    score_text: String,
-    best_text: String,
-    length_text: String,
-    speed_text: String,
-    drawn: u32,
-}
-
 struct Particle {
     pos: Vec2,
     vel: Vec2,
@@ -112,7 +181,6 @@ struct Game {
     death: Option<Death>,
     particles: Vec<Particle>,
     flash: f32,
-    hud: HudReport,
     rng: u64,
 }
 
@@ -143,8 +211,7 @@ fn text_center(text: &str, y: f32, size: f32, color: Color) {
 }
 
 impl Game {
-    fn new() -> Self {
-        let seed = (get_time() * 1_000_000.0) as u64 ^ 0x9E37_79B9_7F4A_7C15;
+    fn new(seed: u64) -> Self {
         let mut g = Game {
             state: State::Title,
             snake: VecDeque::from([(10, 10), (9, 10), (8, 10)]),
@@ -160,8 +227,7 @@ impl Game {
             death: None,
             particles: Vec::new(),
             flash: 0.0,
-            hud: HudReport::default(),
-            rng: seed | 1,
+            rng: (seed ^ 0x9E37_79B9_7F4A_7C15) | 1,
         };
         g.spawn_food();
         g
@@ -406,7 +472,7 @@ impl Game {
         Color::new(base.r, base.g, base.b, base.a * a)
     }
 
-    fn draw(&mut self) {
+    fn draw(&self) {
         clear_background(C_BG);
         self.draw_hud();
         self.draw_footer();
@@ -429,7 +495,7 @@ impl Game {
         }
     }
 
-    fn draw_hud(&mut self) {
+    fn draw_hud(&self) {
         let left = BOARD_X;
         let right = BOARD_X + GRID_W as f32 * CELL;
         let center = WIN_W as f32 * 0.5;
@@ -437,8 +503,6 @@ impl Game {
         draw_text("SCORE", left, 34.0, 14.0, C_DIM);
         let score = format!("{}", self.score);
         draw_text(&score, left, 76.0, 40.0, C_TEXT);
-        self.hud.score = true;
-        self.hud.score_text = score;
 
         let label = "BEST";
         let lw = measure_text(label, None, 14, 1.0).width;
@@ -446,29 +510,20 @@ impl Game {
         let best = format!("{}", self.best);
         let bw = measure_text(&best, None, 40, 1.0).width;
         draw_text(&best, right - bw, 76.0, 40.0, C_ACCENT);
-        self.hud.best = true;
-        self.hud.best_text = best;
 
         let len = format!("LENGTH {}", self.snake.len());
         let len_w = measure_text(&len, None, 16, 1.0).width;
         draw_text(&len, center - len_w * 0.5, 46.0, 16.0, C_TEXT);
-        self.hud.length = true;
-        self.hud.length_text = len;
 
         let spd = format!("SPEED {:.1}x", BASE_TICK / self.tick_interval);
         let spd_w = measure_text(&spd, None, 14, 1.0).width;
         draw_text(&spd, center - spd_w * 0.5, 70.0, 14.0, C_DIM);
-        self.hud.speed = true;
-        self.hud.speed_text = spd;
-        self.hud.drawn += 5;
     }
 
-    fn draw_footer(&mut self) {
+    fn draw_footer(&self) {
         let hint = "ARROWS / WASD  MOVE      P  PAUSE      R  RESTART";
         let w = measure_text(hint, None, 15, 1.0).width;
         draw_text(hint, (WIN_W as f32 - w) * 0.5, 736.0, 15.0, C_DIM);
-        self.hud.hints = true;
-        self.hud.drawn += 1;
     }
 
     fn draw_board(&self) {
@@ -601,12 +656,26 @@ impl Game {
             let fork = h + d * 20.0;
             let tc = Color::new(1.0, 0.45, 0.55, 0.95);
             draw_line(tip.x, tip.y, fork.x, fork.y, 2.0, tc);
-            draw_line(fork.x, fork.y, fork.x + perp.x * 3.2, fork.y + perp.y * 3.2, 2.0, tc);
-            draw_line(fork.x, fork.y, fork.x - perp.x * 3.2, fork.y - perp.y * 3.2, 2.0, tc);
+            draw_line(
+                fork.x,
+                fork.y,
+                fork.x + perp.x * 3.2,
+                fork.y + perp.y * 3.2,
+                2.0,
+                tc,
+            );
+            draw_line(
+                fork.x,
+                fork.y,
+                fork.x - perp.x * 3.2,
+                fork.y - perp.y * 3.2,
+                2.0,
+                tc,
+            );
         }
     }
 
-    fn draw_title(&mut self) {
+    fn draw_title(&self) {
         draw_rectangle(0.0, 0.0, WIN_W as f32, WIN_H as f32, C_DARK);
         text_center("SNAKE", 339.0, 86.0, Color::new(0.04, 0.22, 0.12, 0.95));
         text_center("SNAKE", 334.0, 86.0, C_ACCENT);
@@ -614,7 +683,12 @@ impl Game {
         let c = self.blink_color(C_TEXT);
         text_center("PRESS ENTER OR AN ARROW KEY TO START", 474.0, 20.0, c);
         text_center("ARROWS / WASD TO STEER", 510.0, 15.0, C_DIM);
-        text_center("EAT THE APPLE, GROW LONGER, AVOID WALLS AND YOURSELF", 566.0, 14.0, C_DIM);
+        text_center(
+            "EAT THE APPLE, GROW LONGER, AVOID WALLS AND YOURSELF",
+            566.0,
+            14.0,
+            C_DIM,
+        );
     }
 
     fn overlay_panel(&self, pw: f32, ph: f32) -> (f32, f32) {
@@ -627,7 +701,7 @@ impl Game {
         (px, py)
     }
 
-    fn draw_pause(&mut self) {
+    fn draw_pause(&self) {
         let (_, py) = self.overlay_panel(420.0, 220.0);
         text_center("PAUSED", py + 82.0, 48.0, C_GOLD);
         text_center(
@@ -640,9 +714,14 @@ impl Game {
         text_center("PRESS P TO RESUME", py + 170.0, 19.0, c);
     }
 
-    fn draw_game_over(&mut self) {
+    fn draw_game_over(&self) {
         let (_, py) = self.overlay_panel(440.0, 290.0);
-        text_center("GAME OVER", py + 76.0, 50.0, Color::new(1.0, 0.45, 0.48, 1.0));
+        text_center(
+            "GAME OVER",
+            py + 76.0,
+            50.0,
+            Color::new(1.0, 0.45, 0.48, 1.0),
+        );
         let reason = match self.death {
             Some(Death::Wall) => "YOU HIT THE WALL",
             Some(Death::SelfBite) => "YOU BIT YOURSELF",
@@ -655,88 +734,13 @@ impl Game {
         text_center("PRESS ENTER TO PLAY AGAIN", py + 252.0, 19.0, c);
     }
 
-    fn draw_won(&mut self) {
+    fn draw_won(&self) {
         let (_, py) = self.overlay_panel(440.0, 290.0);
         text_center("YOU WIN", py + 76.0, 52.0, C_GOLD);
         text_center("THE BOARD IS FULL", py + 112.0, 16.0, C_DIM);
         text_center(&format!("SCORE  {}", self.score), py + 164.0, 24.0, C_TEXT);
         let c = self.blink_color(C_TEXT);
         text_center("PRESS ENTER TO PLAY AGAIN", py + 252.0, 19.0, c);
-    }
-}
-
-// ---------- Window helpers ----------
-#[cfg(target_os = "windows")]
-mod win {
-    use std::ffi::c_void;
-    use std::sync::atomic::{AtomicIsize, Ordering};
-
-    type Hwnd = *mut c_void;
-    static SAVED_FG: AtomicIsize = AtomicIsize::new(0);
-
-    const HWND_BOTTOM: Hwnd = 1isize as Hwnd;
-    const SWP_NOSIZE: u32 = 0x0001;
-    const SWP_NOMOVE: u32 = 0x0002;
-    const SWP_NOACTIVATE: u32 = 0x0010;
-    const GWL_EXSTYLE: i32 = -20;
-    const WS_EX_NOACTIVATE: isize = 0x0800_0000;
-    const SW_SHOWNOACTIVATE: i32 = 4;
-
-    #[link(name = "user32")]
-    extern "system" {
-        fn FindWindowW(lp_class_name: *const u16, lp_window_name: *const u16) -> Hwnd;
-        fn GetForegroundWindow() -> Hwnd;
-        fn SetForegroundWindow(h_wnd: Hwnd) -> i32;
-        fn SetWindowPos(h_wnd: Hwnd, h_wnd_insert_after: Hwnd, x: i32, y: i32, cx: i32, cy: i32, u_flags: u32) -> i32;
-        fn SetWindowLongPtrW(h_wnd: Hwnd, n_index: i32, dw_new_long: isize) -> isize;
-        fn GetWindowLongPtrW(h_wnd: Hwnd, n_index: i32) -> isize;
-        fn ShowWindow(h_wnd: Hwnd, n_cmd_show: i32) -> i32;
-    }
-
-    /// Remember who had focus before our window appeared, so the screenshot run can give it back.
-    pub fn save_foreground() {
-        unsafe {
-            let fg = GetForegroundWindow();
-            if !fg.is_null() {
-                SAVED_FG.store(fg as isize, Ordering::Relaxed);
-            }
-        }
-    }
-
-    /// Sink the window to the bottom of the z-order without activating it.
-    pub fn make_unobtrusive() -> bool {
-        let title: Vec<u16> = "Snake\0".encode_utf16().collect();
-        unsafe {
-            let hwnd = FindWindowW(std::ptr::null(), title.as_ptr());
-            if hwnd.is_null() {
-                return false;
-            }
-            let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style | WS_EX_NOACTIVATE);
-            ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-            SetWindowPos(
-                hwnd,
-                HWND_BOTTOM,
-                0,
-                0,
-                0,
-                0,
-                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
-            );
-            let fg = SAVED_FG.load(Ordering::Relaxed);
-            if fg != 0 {
-                SetForegroundWindow(fg as Hwnd);
-            }
-            true
-        }
-    }
-}
-
-#[cfg(not(target_os = "windows"))]
-mod win {
-    pub fn save_foreground() {}
-    pub fn make_unobtrusive() -> bool {
-        true
     }
 }
 
@@ -758,8 +762,7 @@ fn read_controls() -> Controls {
 // ---------- Command line ----------
 enum Mode {
     Play,
-    Screenshot(String),
-    SelfTest(String),
+    Gallery(String),
 }
 
 fn parse_mode() -> Mode {
@@ -768,17 +771,9 @@ fn parse_mode() -> Mode {
     let mut i = 1;
     while i < argv.len() {
         match argv[i].as_str() {
-            "--screenshot" => {
-                if i + 1 < argv.len() {
-                    mode = Mode::Screenshot(argv[i + 1].clone());
-                    i += 1;
-                }
-            }
-            "--self-test" => {
-                if i + 1 < argv.len() {
-                    mode = Mode::SelfTest(argv[i + 1].clone());
-                    i += 1;
-                }
+            "--gallery" if i + 1 < argv.len() => {
+                mode = Mode::Gallery(argv[i + 1].clone());
+                i += 1;
             }
             _ => {}
         }
@@ -788,9 +783,6 @@ fn parse_mode() -> Mode {
 }
 
 fn window_conf() -> Conf {
-    if matches!(parse_mode(), Mode::Screenshot(_)) {
-        win::save_foreground();
-    }
     Conf {
         window_title: "Snake".to_owned(),
         window_width: WIN_W,
@@ -812,36 +804,18 @@ fn ensure_parent(path: &str) {
 
 fn save_png(img: &Image, path: &str) {
     ensure_parent(path);
-    img.export_png(path);
-}
-
-fn json_escape(s: &str) -> String {
-    let mut out = String::new();
-    for ch in s.chars() {
-        match ch {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
-            c => out.push(c),
-        }
+    // Translucent fills leave alpha below 255 in the buffer; a PNG must be opaque.
+    let mut opaque = img.clone();
+    for alpha in (3..opaque.bytes.len()).step_by(4) {
+        opaque.bytes[alpha] = 255;
     }
-    out
-}
-
-fn write_text(path: &str, content: &str) {
-    ensure_parent(path);
-    if let Err(e) = std::fs::write(path, content) {
-        eprintln!("snake: could not write {path}: {e}");
-        std::process::exit(1);
-    }
+    opaque.export_png(path);
 }
 
 // ---------- Modes ----------
 async fn run_play() {
-    let mut game = Game::new();
+    let seed = (macroquad::miniquad::date::now() * 1000.0) as u64;
+    let mut game = Game::new(seed);
     loop {
         let dt = get_frame_time().min(0.05);
         let c = read_controls();
@@ -851,155 +825,61 @@ async fn run_play() {
     }
 }
 
-async fn run_screenshot(path: &str) {
-    let mut game = Game::new();
-    let mut frame: u32 = 0;
-    let mut styled = false;
-    loop {
-        let mut c = Controls::default();
-        if frame == 0 {
-            c.start = true;
+/// The base position for the gallery: three apples eaten, 30 points, record 70.
+fn gallery_base() -> Game {
+    let mut g = Game::new(42);
+    g.start_run();
+    g.snake = VecDeque::from([(10, 10), (9, 10), (8, 10), (8, 11), (8, 12), (9, 12)]);
+    g.dir = (1, 0);
+    g.food = (15, 5);
+    g.foods = 3;
+    g.score = 30;
+    g.best = 70;
+    g.tick_interval = BASE_TICK - TICK_STEP * 3.0;
+    g
+}
+
+fn gallery_scene(name: &str) -> Game {
+    match name {
+        "title" => Game::new(42),
+        "paused" => {
+            let mut g = gallery_base();
+            g.state = State::Paused;
+            g
         }
-        if frame == 20 {
-            c.up = true;
+        "gameover" => {
+            let mut g = gallery_base();
+            g.snake = VecDeque::from([(19, 10), (18, 10), (17, 10)]);
+            g.dir = (1, 0);
+            g.queued.clear();
+            g.tick();
+            g
         }
-        if frame == 55 {
-            c.left = true;
+        "won" => {
+            let mut g = gallery_base();
+            g.state = State::Won;
+            g
         }
-        if frame == 90 {
-            c.down = true;
-        }
-        game.update(FIXED_DT, &c);
-        if frame == 0 {
-            // Put one apple on the opening path so the frame shows the score growing.
-            game.food = (11, 10);
-        }
-        game.draw();
-        frame += 1;
-        if !styled && frame >= 2 {
-            styled = win::make_unobtrusive();
-        }
-        if frame >= 120 {
-            let img = get_screen_data();
-            save_png(&img, path);
-            println!("snake: saved {path} ({}x{})", img.width, img.height);
-            std::process::exit(0);
-        }
-        next_frame().await;
+        _ => gallery_base(),
     }
 }
 
-async fn run_self_test(path: &str) {
-    // Let the window settle and draw a few frames.
-    for _ in 0..4 {
-        clear_background(C_BG);
-        next_frame().await;
-    }
-
-    // Step 1 — move: start a game, steer right, then down, then left.
-    let mut g = Game::new();
-    g.update(FIXED_DT, &Controls { start: true, ..Default::default() });
-    g.food = (0, 0); // keep the apple out of the way for the steering check
-    let head0 = *g.snake.front().unwrap();
-    for _ in 0..30 {
-        g.update(FIXED_DT, &Controls::default());
-    }
-    let head_right = *g.snake.front().unwrap();
-    g.update(FIXED_DT, &Controls { down: true, ..Default::default() });
-    for _ in 0..24 {
-        g.update(FIXED_DT, &Controls::default());
-    }
-    let head_down = *g.snake.front().unwrap();
-    g.update(FIXED_DT, &Controls { left: true, ..Default::default() });
-    for _ in 0..24 {
-        g.update(FIXED_DT, &Controls::default());
-    }
-    let head_left = *g.snake.front().unwrap();
-    let right_cells = head_right.0 - head0.0;
-    let down_cells = head_down.1 - head_right.1;
-    let left_cells = head_down.0 - head_left.0;
-    let total_cells = right_cells + down_cells + left_cells;
-    let move_ok = g.state == State::Playing
-        && g.snake.len() == START_LEN
-        && right_cells >= 2
-        && down_cells >= 2
-        && left_cells >= 2
-        && total_cells >= 6;
-    let move_detail = format!(
-        "snake head moved from ({},{}) to ({},{}): {} cells right, {} down, {} left ({} cells total), length {}",
-        head0.0, head0.1, head_left.0, head_left.1, right_cells, down_cells, left_cells, total_cells, g.snake.len()
-    );
-
-    // Step 2 — act: eat an apple placed two cells ahead of the head.
-    let mut g2 = Game::new();
-    g2.update(FIXED_DT, &Controls { start: true, ..Default::default() });
-    let h = *g2.snake.front().unwrap();
-    g2.food = (h.0 + 2, h.1);
-    let score0 = g2.score;
-    let len0 = g2.snake.len();
-    let tick0 = g2.tick_interval;
-    for _ in 0..40 {
-        g2.update(FIXED_DT, &Controls::default());
-    }
-    let ate = g2.foods == 1
-        && g2.score == score0 + POINTS_PER_FOOD
-        && g2.snake.len() == len0 + 1;
-    let food_ok = in_bounds(g2.food.0, g2.food.1)
-        && !g2.snake.contains(&g2.food)
-        && g2.food != (h.0 + 2, h.1);
-    let faster = g2.tick_interval < tick0;
-    let act_ok = ate && food_ok && faster && g2.state == State::Playing;
-    let act_detail = format!(
-        "ate 1 apple: score {} -> {}, length {} -> {}, tick {:.3}s -> {:.3}s, new apple at ({},{})",
-        score0, g2.score, len0, g2.snake.len(), tick0, g2.tick_interval, g2.food.0, g2.food.1
-    );
-
-    // Step 3 — hud: draw the game and check the on-screen information.
-    for _ in 0..2 {
-        g2.draw();
-        next_frame().await;
-    }
-    g2.draw();
-    let img = get_screen_data();
-    let iw = img.width as u32;
-    let ih = img.height as u32;
-    let band = ((img.height as f32) * (HUD_H / WIN_H as f32)) as u32;
-    let mut bright: u32 = 0;
-    for y in 0..band.min(ih) {
-        for x in 0..iw {
-            let p = img.get_pixel(x, y);
-            if p.r + p.g + p.b > 0.7 {
-                bright += 1;
+/// Writes one PNG per screen. Every frame is deterministic: no clock, fixed time step.
+async fn run_gallery(dir: &str) {
+    for name in ["title", "playing", "paused", "gameover", "won"] {
+        let mut g = gallery_scene(name);
+        let frames = if name == "playing" { 3 } else { 60 };
+        for i in 0..frames {
+            g.update(FIXED_DT, &Controls::default());
+            g.draw();
+            if i + 1 == frames {
+                let img = get_screen_data();
+                save_png(&img, &format!("{dir}/{name}.png"));
             }
+            next_frame().await;
         }
+        println!("snake: saved {dir}/{name}.png");
     }
-    let hr = g2.hud.clone();
-    let labels_ok = hr.score
-        && hr.best
-        && hr.length
-        && hr.speed
-        && hr.hints
-        && !hr.score_text.is_empty()
-        && !hr.best_text.is_empty()
-        && !hr.length_text.is_empty()
-        && !hr.speed_text.is_empty();
-    let hud_ok = labels_ok && bright >= 150;
-    let hud_detail = format!(
-        "drew SCORE {}, BEST {}, {}, {}, and control hints; {} bright HUD pixels in the top band of the {}-pixel-tall HUD",
-        hr.score_text, hr.best_text, hr.length_text, hr.speed_text, bright, band
-    );
-
-    let json = format!(
-        "{{\"version\":1,\"steps\":[{{\"step\":\"move\",\"passed\":{},\"detail\":\"{}\"}},{{\"step\":\"act\",\"passed\":{},\"detail\":\"{}\"}},{{\"step\":\"hud\",\"passed\":{},\"detail\":\"{}\"}}]}}\n",
-        move_ok,
-        json_escape(&move_detail),
-        act_ok,
-        json_escape(&act_detail),
-        hud_ok,
-        json_escape(&hud_detail)
-    );
-    write_text(path, &json);
-    println!("snake: wrote self-test to {path}");
     std::process::exit(0);
 }
 
@@ -1007,7 +887,158 @@ async fn run_self_test(path: &str) {
 async fn main() {
     match parse_mode() {
         Mode::Play => run_play().await,
-        Mode::Screenshot(path) => run_screenshot(&path).await,
-        Mode::SelfTest(path) => run_self_test(&path).await,
+        Mode::Gallery(dir) => run_gallery(&dir).await,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A game in the middle of a run, with the snake written head first.
+    fn setup(snake: &[(i32, i32)], dir: (i32, i32), food: (i32, i32)) -> Game {
+        let mut g = Game::new(42);
+        g.state = State::Playing;
+        g.snake = snake.iter().copied().collect();
+        g.dir = dir;
+        g.queued.clear();
+        g.food = food;
+        g
+    }
+
+    #[test]
+    fn wall_kills_and_head_stays_inside() {
+        let mut g = setup(&[(19, 10), (18, 10), (17, 10)], (1, 0), (0, 0));
+        g.tick();
+        assert!(matches!(g.state, State::GameOver));
+        assert!(matches!(g.death, Some(Death::Wall)));
+        assert_eq!(*g.snake.front().unwrap(), (19, 10));
+    }
+
+    #[test]
+    fn biting_own_body_kills() {
+        let mut g = setup(&[(5, 5), (5, 6), (6, 6), (6, 5), (7, 5)], (0, -1), (0, 0));
+        g.queue_dir((1, 0));
+        g.tick();
+        assert!(matches!(g.state, State::GameOver));
+        assert!(matches!(g.death, Some(Death::SelfBite)));
+    }
+
+    #[test]
+    fn tail_moves_away_so_turning_into_it_is_safe() {
+        let mut g = setup(&[(5, 5), (5, 6), (6, 6), (6, 5)], (0, -1), (0, 0));
+        g.queue_dir((1, 0));
+        g.tick();
+        assert!(matches!(g.state, State::Playing));
+        assert_eq!(*g.snake.front().unwrap(), (6, 5));
+    }
+
+    #[test]
+    fn reverse_turn_is_ignored() {
+        let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (0, 0));
+        g.queue_dir((-1, 0));
+        g.tick();
+        assert_eq!(*g.snake.front().unwrap(), (11, 10));
+    }
+
+    #[test]
+    fn third_queued_turn_is_dropped() {
+        let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (0, 0));
+        g.queue_dir((-1, 0)); // reverse: ignored
+        g.tick(); // head at (11, 10)
+        g.queue_dir((0, -1)); // up
+        g.queue_dir((-1, 0)); // left
+        g.queue_dir((0, 1)); // down: queue is full, dropped
+        g.tick();
+        g.tick();
+        g.tick();
+        assert!(matches!(g.state, State::Playing));
+        assert_eq!(*g.snake.front().unwrap(), (9, 9));
+    }
+
+    #[test]
+    fn eating_grows_scores_and_spawns_food() {
+        let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (11, 10));
+        g.tick();
+        assert_eq!(g.snake.len(), 4);
+        assert_eq!(g.score, 10);
+        assert_eq!(g.foods, 1);
+        assert!(!g.snake.contains(&g.food));
+    }
+
+    #[test]
+    fn speed_curve_matches_spec() {
+        let cases: [(u32, f32); 6] = [
+            (0, 0.140),
+            (1, 0.1365),
+            (10, 0.105),
+            (21, 0.0665),
+            (22, 0.065),
+            (397, 0.065),
+        ];
+        for (apples, seconds) in cases {
+            let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (11, 10));
+            g.start_run();
+            g.foods = apples.saturating_sub(1);
+            g.snake = VecDeque::from([(10, 10), (9, 10), (8, 10)]);
+            if apples > 0 {
+                g.food = (11, 10);
+                g.dir = (1, 0);
+                g.tick();
+            }
+            assert!(
+                (g.tick_interval - seconds).abs() < 1e-5,
+                "{apples} apples: {} != {seconds}",
+                g.tick_interval
+            );
+        }
+    }
+
+    /// Automatic pilot: a loop through all 400 cells, so it never dies.
+    fn lap(c: (i32, i32)) -> (i32, i32) {
+        match c {
+            (0, 0) => (1, 0),
+            (0, _) => (0, -1),
+            (x, y) if y % 2 == 0 => {
+                if x < GRID_W - 1 {
+                    (1, 0)
+                } else {
+                    (0, 1)
+                }
+            }
+            (x, y) => {
+                if x > 1 || y == GRID_H - 1 {
+                    (-1, 0)
+                } else {
+                    (0, 1)
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pilot_wins_for_known_seeds() {
+        let cases = [
+            (1u64, (9, 13), 38719),
+            (7, (10, 5), 39413),
+            (42, (8, 11), 40899),
+        ];
+        for (seed, first_apple, steps_to_win) in cases {
+            let mut g = Game::new(seed);
+            g.start_run();
+            assert_eq!(g.food, first_apple, "seed {seed}: first apple");
+            let mut steps = 0;
+            while g.state == State::Playing {
+                let d = lap(*g.snake.front().unwrap());
+                g.queue_dir(d);
+                g.tick();
+                steps += 1;
+                assert!(steps < 100_000, "seed {seed}: pilot did not finish");
+            }
+            assert!(matches!(g.state, State::Won), "seed {seed}: not won");
+            assert_eq!(g.score, 3970, "seed {seed}: score");
+            assert_eq!(g.snake.len(), 400, "seed {seed}: length");
+            assert_eq!(steps, steps_to_win, "seed {seed}: steps");
+        }
     }
 }

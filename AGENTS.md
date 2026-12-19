@@ -41,6 +41,31 @@ Si dos archivos se contradicen, manda `SPEC.md`. Avisa de la contradicción.
 9. Para y pregunta si una comprobación falla dos veces seguidas, si falla el enlazador o si
    necesitas algo que no está en `SPEC.md`.
 
+## Si trabajas desde el chat de Claude
+
+Ahí no tienes terminal en el Windows de Rares. Tienes dos Linux distintos:
+
+| Herramienta | Dónde corre | Para qué |
+| --- | --- | --- |
+| `Bash` | Tu espacio en la nube | Compilar y probar. Ya trae Rust, Xvfb y acceso a crates.io |
+| `device_bash` | Una VM en el PC de Rares | git y archivos, en `$HOME/mnt/dev--a-simple-snake-game`. No tiene Rust ni puede instalarlo |
+
+No digas que no hay Rust por mirar solo `device_bash`: ejecuta `cargo --version` en `Bash`.
+
+1. Pide una vez `device_request_delete_permission` para `D:\dev\a-simple-snake-game`. git lo
+   necesita para quitar sus `.lock`. Si Rares dice que no, no hagas commits: al acabar cada
+   tarea dale los comandos `git add` y `git commit` para PowerShell y espera a que confirme.
+2. Copia a la nube los archivos de `git ls-files` con `device_stage_files`. Llegan a
+   `/mnt/user-data/uploads/dev--a-simple-snake-game/`; pásalos a `/home/claude/snake`. No copies
+   `.cargo/config.toml` ni `rust-toolchain.toml`: piden la toolchain de Windows y cargo falla.
+3. Haz la tarea y las comprobaciones en `/home/claude/snake`. La galería necesita pantalla virtual:
+   `xvfb-run -a -s "-screen 0 1280x1024x24" cargo run -- --gallery shots/new`.
+4. Antes de devolver nada, `git status` en `device_bash` debe estar limpio. Copia los archivos
+   cambiados a `/mnt/user-data/outputs/snake/<ruta>` y súbelos con `device_commit_files` a
+   `D:\dev\a-simple-snake-game\<ruta>`. Para borrar un archivo versionado, `git rm` en `device_bash`.
+5. Haz el commit en `device_bash`; el hook corre allí. Después, `find .git -name "*.lock"` no debe
+   mostrar nada.
+
 ## Comprobaciones
 
 En PowerShell, desde la raíz:
