@@ -29,23 +29,108 @@ const MAX_QUEUED: usize = 2;
 const FIXED_DT: f32 = 1.0 / 60.0;
 
 // ---------- Palette (procedural, no assets) ----------
-const C_BG: Color = Color { r: 0.043, g: 0.055, b: 0.071, a: 1.0 };
-const C_PANEL: Color = Color { r: 0.067, g: 0.086, b: 0.106, a: 1.0 };
-const C_PANEL_HI: Color = Color { r: 0.082, g: 0.106, b: 0.129, a: 1.0 };
-const C_BOARD: Color = Color { r: 0.052, g: 0.066, b: 0.082, a: 1.0 };
-const C_GRID: Color = Color { r: 0.095, g: 0.120, b: 0.148, a: 1.0 };
-const C_GRID_MAJOR: Color = Color { r: 0.125, g: 0.160, b: 0.195, a: 1.0 };
-const C_BORDER: Color = Color { r: 0.16, g: 0.22, b: 0.27, a: 1.0 };
-const C_TEXT: Color = Color { r: 0.91, g: 0.95, b: 0.97, a: 1.0 };
-const C_DIM: Color = Color { r: 0.52, g: 0.60, b: 0.67, a: 1.0 };
-const C_ACCENT: Color = Color { r: 0.42, g: 0.94, b: 0.60, a: 1.0 };
-const C_HEAD: Color = Color { r: 0.55, g: 0.98, b: 0.68, a: 1.0 };
-const C_TAIL: Color = Color { r: 0.10, g: 0.48, b: 0.29, a: 1.0 };
-const C_FOOD: Color = Color { r: 0.95, g: 0.25, b: 0.29, a: 1.0 };
-const C_FOOD_HI: Color = Color { r: 1.0, g: 0.66, b: 0.66, a: 0.85 };
-const C_GOLD: Color = Color { r: 1.0, g: 0.82, b: 0.35, a: 1.0 };
-const C_STEM: Color = Color { r: 0.48, g: 0.32, b: 0.17, a: 1.0 };
-const C_DARK: Color = Color { r: 0.015, g: 0.022, b: 0.030, a: 0.78 };
+const C_BG: Color = Color {
+    r: 0.043,
+    g: 0.055,
+    b: 0.071,
+    a: 1.0,
+};
+const C_PANEL: Color = Color {
+    r: 0.067,
+    g: 0.086,
+    b: 0.106,
+    a: 1.0,
+};
+const C_PANEL_HI: Color = Color {
+    r: 0.082,
+    g: 0.106,
+    b: 0.129,
+    a: 1.0,
+};
+const C_BOARD: Color = Color {
+    r: 0.052,
+    g: 0.066,
+    b: 0.082,
+    a: 1.0,
+};
+const C_GRID: Color = Color {
+    r: 0.095,
+    g: 0.120,
+    b: 0.148,
+    a: 1.0,
+};
+const C_GRID_MAJOR: Color = Color {
+    r: 0.125,
+    g: 0.160,
+    b: 0.195,
+    a: 1.0,
+};
+const C_BORDER: Color = Color {
+    r: 0.16,
+    g: 0.22,
+    b: 0.27,
+    a: 1.0,
+};
+const C_TEXT: Color = Color {
+    r: 0.91,
+    g: 0.95,
+    b: 0.97,
+    a: 1.0,
+};
+const C_DIM: Color = Color {
+    r: 0.52,
+    g: 0.60,
+    b: 0.67,
+    a: 1.0,
+};
+const C_ACCENT: Color = Color {
+    r: 0.42,
+    g: 0.94,
+    b: 0.60,
+    a: 1.0,
+};
+const C_HEAD: Color = Color {
+    r: 0.55,
+    g: 0.98,
+    b: 0.68,
+    a: 1.0,
+};
+const C_TAIL: Color = Color {
+    r: 0.10,
+    g: 0.48,
+    b: 0.29,
+    a: 1.0,
+};
+const C_FOOD: Color = Color {
+    r: 0.95,
+    g: 0.25,
+    b: 0.29,
+    a: 1.0,
+};
+const C_FOOD_HI: Color = Color {
+    r: 1.0,
+    g: 0.66,
+    b: 0.66,
+    a: 0.85,
+};
+const C_GOLD: Color = Color {
+    r: 1.0,
+    g: 0.82,
+    b: 0.35,
+    a: 1.0,
+};
+const C_STEM: Color = Color {
+    r: 0.48,
+    g: 0.32,
+    b: 0.17,
+    a: 1.0,
+};
+const C_DARK: Color = Color {
+    r: 0.015,
+    g: 0.022,
+    b: 0.030,
+    a: 0.78,
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum State {
@@ -601,8 +686,22 @@ impl Game {
             let fork = h + d * 20.0;
             let tc = Color::new(1.0, 0.45, 0.55, 0.95);
             draw_line(tip.x, tip.y, fork.x, fork.y, 2.0, tc);
-            draw_line(fork.x, fork.y, fork.x + perp.x * 3.2, fork.y + perp.y * 3.2, 2.0, tc);
-            draw_line(fork.x, fork.y, fork.x - perp.x * 3.2, fork.y - perp.y * 3.2, 2.0, tc);
+            draw_line(
+                fork.x,
+                fork.y,
+                fork.x + perp.x * 3.2,
+                fork.y + perp.y * 3.2,
+                2.0,
+                tc,
+            );
+            draw_line(
+                fork.x,
+                fork.y,
+                fork.x - perp.x * 3.2,
+                fork.y - perp.y * 3.2,
+                2.0,
+                tc,
+            );
         }
     }
 
@@ -614,7 +713,12 @@ impl Game {
         let c = self.blink_color(C_TEXT);
         text_center("PRESS ENTER OR AN ARROW KEY TO START", 474.0, 20.0, c);
         text_center("ARROWS / WASD TO STEER", 510.0, 15.0, C_DIM);
-        text_center("EAT THE APPLE, GROW LONGER, AVOID WALLS AND YOURSELF", 566.0, 14.0, C_DIM);
+        text_center(
+            "EAT THE APPLE, GROW LONGER, AVOID WALLS AND YOURSELF",
+            566.0,
+            14.0,
+            C_DIM,
+        );
     }
 
     fn overlay_panel(&self, pw: f32, ph: f32) -> (f32, f32) {
@@ -642,7 +746,12 @@ impl Game {
 
     fn draw_game_over(&mut self) {
         let (_, py) = self.overlay_panel(440.0, 290.0);
-        text_center("GAME OVER", py + 76.0, 50.0, Color::new(1.0, 0.45, 0.48, 1.0));
+        text_center(
+            "GAME OVER",
+            py + 76.0,
+            50.0,
+            Color::new(1.0, 0.45, 0.48, 1.0),
+        );
         let reason = match self.death {
             Some(Death::Wall) => "YOU HIT THE WALL",
             Some(Death::SelfBite) => "YOU BIT YOURSELF",
@@ -687,7 +796,15 @@ mod win {
         fn FindWindowW(lp_class_name: *const u16, lp_window_name: *const u16) -> Hwnd;
         fn GetForegroundWindow() -> Hwnd;
         fn SetForegroundWindow(h_wnd: Hwnd) -> i32;
-        fn SetWindowPos(h_wnd: Hwnd, h_wnd_insert_after: Hwnd, x: i32, y: i32, cx: i32, cy: i32, u_flags: u32) -> i32;
+        fn SetWindowPos(
+            h_wnd: Hwnd,
+            h_wnd_insert_after: Hwnd,
+            x: i32,
+            y: i32,
+            cx: i32,
+            cy: i32,
+            u_flags: u32,
+        ) -> i32;
         fn SetWindowLongPtrW(h_wnd: Hwnd, n_index: i32, dw_new_long: isize) -> isize;
         fn GetWindowLongPtrW(h_wnd: Hwnd, n_index: i32) -> isize;
         fn ShowWindow(h_wnd: Hwnd, n_cmd_show: i32) -> i32;
@@ -768,17 +885,13 @@ fn parse_mode() -> Mode {
     let mut i = 1;
     while i < argv.len() {
         match argv[i].as_str() {
-            "--screenshot" => {
-                if i + 1 < argv.len() {
-                    mode = Mode::Screenshot(argv[i + 1].clone());
-                    i += 1;
-                }
+            "--screenshot" if i + 1 < argv.len() => {
+                mode = Mode::Screenshot(argv[i + 1].clone());
+                i += 1;
             }
-            "--self-test" => {
-                if i + 1 < argv.len() {
-                    mode = Mode::SelfTest(argv[i + 1].clone());
-                    i += 1;
-                }
+            "--self-test" if i + 1 < argv.len() => {
+                mode = Mode::SelfTest(argv[i + 1].clone());
+                i += 1;
             }
             _ => {}
         }
@@ -898,19 +1011,37 @@ async fn run_self_test(path: &str) {
 
     // Step 1 — move: start a game, steer right, then down, then left.
     let mut g = Game::new();
-    g.update(FIXED_DT, &Controls { start: true, ..Default::default() });
+    g.update(
+        FIXED_DT,
+        &Controls {
+            start: true,
+            ..Default::default()
+        },
+    );
     g.food = (0, 0); // keep the apple out of the way for the steering check
     let head0 = *g.snake.front().unwrap();
     for _ in 0..30 {
         g.update(FIXED_DT, &Controls::default());
     }
     let head_right = *g.snake.front().unwrap();
-    g.update(FIXED_DT, &Controls { down: true, ..Default::default() });
+    g.update(
+        FIXED_DT,
+        &Controls {
+            down: true,
+            ..Default::default()
+        },
+    );
     for _ in 0..24 {
         g.update(FIXED_DT, &Controls::default());
     }
     let head_down = *g.snake.front().unwrap();
-    g.update(FIXED_DT, &Controls { left: true, ..Default::default() });
+    g.update(
+        FIXED_DT,
+        &Controls {
+            left: true,
+            ..Default::default()
+        },
+    );
     for _ in 0..24 {
         g.update(FIXED_DT, &Controls::default());
     }
@@ -932,7 +1063,13 @@ async fn run_self_test(path: &str) {
 
     // Step 2 — act: eat an apple placed two cells ahead of the head.
     let mut g2 = Game::new();
-    g2.update(FIXED_DT, &Controls { start: true, ..Default::default() });
+    g2.update(
+        FIXED_DT,
+        &Controls {
+            start: true,
+            ..Default::default()
+        },
+    );
     let h = *g2.snake.front().unwrap();
     g2.food = (h.0 + 2, h.1);
     let score0 = g2.score;
@@ -941,15 +1078,14 @@ async fn run_self_test(path: &str) {
     for _ in 0..40 {
         g2.update(FIXED_DT, &Controls::default());
     }
-    let ate = g2.foods == 1
-        && g2.score == score0 + POINTS_PER_FOOD
-        && g2.snake.len() == len0 + 1;
+    let ate = g2.foods == 1 && g2.score == score0 + POINTS_PER_FOOD && g2.snake.len() == len0 + 1;
     let food_ok = in_bounds(g2.food.0, g2.food.1)
         && !g2.snake.contains(&g2.food)
         && g2.food != (h.0 + 2, h.1);
     let faster = g2.tick_interval < tick0;
     let act_ok = ate && food_ok && faster && g2.state == State::Playing;
-    let act_detail = format!(
+    let act_detail =
+        format!(
         "ate 1 apple: score {} -> {}, length {} -> {}, tick {:.3}s -> {:.3}s, new apple at ({},{})",
         score0, g2.score, len0, g2.snake.len(), tick0, g2.tick_interval, g2.food.0, g2.food.1
     );

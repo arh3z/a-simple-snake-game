@@ -5,7 +5,7 @@ Una rama y un pull request por fase. Un commit por tarea. El detalle de cada tar
 
 ## Fase 0: red de seguridad
 
-- [ ] 0.1 Formato y avisos de clippy
+- [x] 0.1 Formato y avisos de clippy
 - [ ] 0.2 Semilla desde fuera: `Game::new(seed)`
 - [ ] 0.3 Tests de las reglas actuales
 - [ ] 0.4 Partida de referencia con piloto automático
