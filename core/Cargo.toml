@@ -1,0 +1,7 @@
+[package]
+name = "snake-core"
+version = "0.1.0"
+edition = "2021"
+description = "Rules of the snake game: no drawing, no clock, no platform code"
+
+[dependencies]

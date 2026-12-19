@@ -19,9 +19,9 @@ choque con el cuerpo. La galería es idéntica antes y después de la tarea 0.6.
 
 ## Fase 1: extraer el núcleo
 
-- [ ] 1.1 Crear `core/` con `Cell`, `Dir`, `Rules` y `Rng`
-- [ ] 1.2 `World` con sus tests
-- [ ] 1.3 `Game` usa `World`; las partículas tienen su propio azar
+- [x] 1.1 Crear `core/` con `Cell`, `Dir`, `Rules` y `Rng`
+- [x] 1.2 `World` con sus tests
+- [x] 1.3 `Game` usa `World`; las partículas tienen su propio azar
 
 **Terminada cuando:** pasan los tests de `core/`, `cargo tree -p snake-core` muestra una sola
 línea y la galería coincide con `shots/base`.

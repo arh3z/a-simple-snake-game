@@ -2,23 +2,20 @@
 
 ## Ahora
 
-- **Fase:** 0 terminada en la rama `phase-0`, pendiente de revisión de Rares (la clippy de Windows es 1.100 y ya se corrigió un aviso)
-- **Rama:** `phase-0` (commits locales, sin subir)
-- **Siguiente tarea:** 1.1, cuando `phase-0` esté en `main` y exista `phase-1`
+- **Fase:** 1, extraer el núcleo. Tareas 1.1 a 1.3 hechas en `phase-1`, sin subir.
+- **Rama:** `phase-1`, creada desde `main` (9aed0bf).
+- **Siguiente tarea:** 2.1
 - **Bloqueos:**
-  - La fase 0 se comprobó en Linux con Rust 1.97, no en Windows. Antes de fusionar, Rares ejecuta
-    `cargo fmt --all --check`, `cargo clippy` y `cargo test` en Windows.
-  - `shots/base` se generó en Linux con Xvfb. Para comparar en Windows, genera `shots/base` desde el
-    commit de la tarea 0.5 y `shots/new` desde `phase-0`.
-  - `actions/checkout@v7` en `ci.yml` no está verificado: la API de GitHub no estaba accesible desde
-    la sesión. Comprobarlo en la primera ejecución de CI.
+  - Comprobar en Windows `cargo fmt`, `clippy` y `cargo test --workspace`, y la galería contra
+    `shots/base` regenerada desde `9aed0bf`. Aquí se comprobó en Linux.
+  - Las partículas ya no gastan números del mismo generador que las manzanas. La partida de
+    referencia cambió una sola vez, como indica `SPEC.md`.
 
 ## Situación del proyecto
 
-El juego sigue en `src/main.rs`, que tiene ahora 8 tests de reglas y el test de la partida de
-referencia (`cargo test` no abre ventana). `--gallery <carpeta>` sustituye a `--screenshot` y
-`--self-test`. `MECHANICS.md` está en inglés; `mechanics.json` se borró. Todavía no hay `core/` ni
-versión web.
+El núcleo está en `core/` (`snake-core`, sin dependencias): `World`, `Rules`, `Rng`, `Cell` y `Dir`.
+`src/main.rs` usa `World` y tiene su propio `Rng` para las partículas. Los tests de reglas y la partida
+de referencia están en `core/tests/`. Todavía no hay `app.rs`, `view/` ni versión web.
 
 ## Últimas sesiones
 
@@ -30,6 +27,16 @@ Hecho: tareas y commits.
 Comprobado: qué se ejecutó y con qué resultado.
 Pendiente: lo que queda a medias, dudas para Rares.
 ```
+
+### 2026-12-19 · Claude Haiku 5.5 · fase 1
+
+Hecho: tareas 1.1 a 1.3 en `phase-1`, creada desde `main`. `core/` tiene `World`, `Rules`, `Rng`,
+`Cell` y `Dir`; `Game` contiene un `World` y las partículas usan un `Rng` aparte.
+Comprobado: `cargo test --workspace` pasa (8 reglas, 1 partida de referencia con las semillas
+1, 7 y 42 de `SPEC.md`). `cargo clippy -D warnings` y `cargo fmt --check` sin avisos. La galería
+coincide con la regenerada desde `9aed0bf`. `cargo tree -p snake-core` muestra una sola línea.
+Pendiente: comprobar lo anterior en Windows. Las tres tareas van en un solo commit, porque los tests
+de `World` necesitan `Rules`, `Rng` y `Cell` a la vez.
 
 ### 2026-12-19 · Claude Haiku 5.5 · fase 0
 

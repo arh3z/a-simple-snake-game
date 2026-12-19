@@ -6,7 +6,7 @@
 //!   cargo test                             run the rule tests
 
 use macroquad::prelude::*;
-use std::collections::VecDeque;
+use snake_core::{Cell, Death, Dir, Event, Rng, Rules, Status, World};
 use std::path::Path;
 
 // ---------- Board & window geometry ----------
@@ -18,13 +18,7 @@ const BOARD_Y: f32 = 100.0;
 const WIN_W: i32 = 660;
 const WIN_H: i32 = 760;
 
-// ---------- Gameplay numbers ----------
-const BASE_TICK: f32 = 0.140; // seconds per cell at the start
-const TICK_STEP: f32 = 0.0035; // seconds shaved off per food eaten
-const MIN_TICK: f32 = 0.065; // fastest allowed tick
-const POINTS_PER_FOOD: u32 = 10;
-const START_LEN: usize = 3;
-const MAX_QUEUED: usize = 2;
+// ---------- Timing ----------
 const FIXED_DT: f32 = 1.0 / 60.0;
 
 // ---------- Palette (procedural, no assets) ----------
@@ -140,12 +134,6 @@ enum State {
     Won,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Death {
-    Wall,
-    SelfBite,
-}
-
 #[derive(Default, Clone, Copy)]
 struct Controls {
     up: bool,
@@ -168,31 +156,47 @@ struct Particle {
 
 struct Game {
     state: State,
-    snake: VecDeque<(i32, i32)>, // head at front
-    dir: (i32, i32),
-    queued: VecDeque<(i32, i32)>,
-    food: (i32, i32),
-    score: u32,
+    world: World,
+    /// Seed of the current run; each restart derives the next one from it.
+    seed: u64,
+    /// Particles use their own random numbers, so effects never change the apples.
+    fx_rng: Rng,
     best: u32,
-    foods: u32,
-    tick_interval: f32,
-    tick_timer: f32,
     anim: f32,
-    death: Option<Death>,
+    tick_timer: f32,
     particles: Vec<Particle>,
     flash: f32,
-    rng: u64,
 }
 
-fn cell_center(x: i32, y: i32) -> Vec2 {
+fn cell_center(c: Cell) -> Vec2 {
     vec2(
-        BOARD_X + (x as f32 + 0.5) * CELL,
-        BOARD_Y + (y as f32 + 0.5) * CELL,
+        BOARD_X + (c.x as f32 + 0.5) * CELL,
+        BOARD_Y + (c.y as f32 + 0.5) * CELL,
     )
 }
 
-fn in_bounds(x: i32, y: i32) -> bool {
-    x >= 0 && y >= 0 && x < GRID_W && y < GRID_H
+/// The seed of the run after `seed`. A multiplicative step, so consecutive runs differ.
+fn next_seed(seed: u64) -> u64 {
+    seed.wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1_442_695_040_888_963_407)
+}
+
+/// Every arrow pressed this frame, in the order up, down, left, right.
+fn steers(c: &Controls) -> Vec<Dir> {
+    let mut dirs = Vec::new();
+    if c.up {
+        dirs.push(Dir::Up);
+    }
+    if c.down {
+        dirs.push(Dir::Down);
+    }
+    if c.left {
+        dirs.push(Dir::Left);
+    }
+    if c.right {
+        dirs.push(Dir::Right);
+    }
+    dirs
 }
 
 fn mix(a: Color, b: Color, t: f32) -> Color {
@@ -212,178 +216,95 @@ fn text_center(text: &str, y: f32, size: f32, color: Color) {
 
 impl Game {
     fn new(seed: u64) -> Self {
-        let mut g = Game {
+        Game {
             state: State::Title,
-            snake: VecDeque::from([(10, 10), (9, 10), (8, 10)]),
-            dir: (1, 0),
-            queued: VecDeque::new(),
-            food: (14, 10),
-            score: 0,
+            world: World::new(Rules::default(), seed),
+            seed,
+            fx_rng: Rng::new(!seed),
             best: 0,
-            foods: 0,
-            tick_interval: BASE_TICK,
-            tick_timer: 0.0,
             anim: 0.0,
-            death: None,
+            tick_timer: 0.0,
             particles: Vec::new(),
             flash: 0.0,
-            rng: (seed ^ 0x9E37_79B9_7F4A_7C15) | 1,
-        };
-        g.spawn_food();
-        g
-    }
-
-    // ---------- Random numbers (small xorshift, deterministic per seed) ----------
-    fn rand_u32(&mut self) -> u32 {
-        let mut x = self.rng;
-        x ^= x << 13;
-        x ^= x >> 7;
-        x ^= x << 17;
-        self.rng = x;
-        (x >> 32) as u32
-    }
-
-    fn rand_f32(&mut self) -> f32 {
-        (self.rand_u32() >> 8) as f32 / 16_777_216.0
-    }
-
-    // ---------- Rules ----------
-    fn start_run(&mut self) {
-        self.snake.clear();
-        let cy = GRID_H / 2;
-        let cx = GRID_W / 2;
-        for i in 0..START_LEN as i32 {
-            self.snake.push_back((cx - i, cy));
         }
-        self.dir = (1, 0);
-        self.queued.clear();
-        self.score = 0;
-        self.foods = 0;
-        self.tick_interval = BASE_TICK;
+    }
+
+    /// A playing game around an existing run. Used by the gallery.
+    fn from_world(world: World, best: u32) -> Self {
+        Game {
+            state: State::Playing,
+            world,
+            seed: 0,
+            fx_rng: Rng::new(!0),
+            best,
+            anim: 0.0,
+            tick_timer: 0.0,
+            particles: Vec::new(),
+            flash: 0.0,
+        }
+    }
+
+    // ---------- Rules (the game logic itself lives in snake_core) ----------
+    fn start_run(&mut self) {
+        self.seed = next_seed(self.seed);
+        self.world = World::new(Rules::default(), self.seed);
         self.tick_timer = 0.0;
-        self.death = None;
         self.flash = 0.0;
         self.particles.clear();
         self.state = State::Playing;
-        self.spawn_food();
     }
 
-    fn spawn_food(&mut self) {
-        let mut empty: Vec<(i32, i32)> = Vec::new();
-        for y in 0..GRID_H {
-            for x in 0..GRID_W {
-                if !self.snake.contains(&(x, y)) {
-                    empty.push((x, y));
-                }
-            }
-        }
-        if empty.is_empty() {
-            self.state = State::Won;
-            return;
-        }
-        let idx = (self.rand_u32() as usize) % empty.len();
-        self.food = empty[idx];
-    }
-
-    fn queue_dir(&mut self, d: (i32, i32)) {
-        if self.state != State::Playing {
-            return;
-        }
-        let last = self.queued.back().copied().unwrap_or(self.dir);
-        if d == last {
-            return;
-        }
-        if d.0 == -last.0 && d.1 == -last.1 {
-            return; // no reversing into your own neck
-        }
-        if self.queued.len() < MAX_QUEUED {
-            self.queued.push_back(d);
-        }
-    }
-
+    /// Advances the world one cell and turns its events into effects.
     fn tick(&mut self) {
-        if let Some(d) = self.queued.pop_front() {
-            self.dir = d;
-        }
-        let head = *self.snake.front().unwrap();
-        let nx = head.0 + self.dir.0;
-        let ny = head.1 + self.dir.1;
-        if !in_bounds(nx, ny) {
-            self.die(Death::Wall);
-            return;
-        }
-        let growing = (nx, ny) == self.food;
-        let len = self.snake.len();
-        for (i, cell) in self.snake.iter().enumerate() {
-            // The tail cell empties out this tick unless the snake is growing.
-            if i == len - 1 && !growing {
-                continue;
-            }
-            if *cell == (nx, ny) {
-                self.die(Death::SelfBite);
-                return;
+        for event in self.world.step() {
+            match event {
+                Event::Ate { at } => {
+                    self.flash = 0.12;
+                    self.spawn_eat_particles(at);
+                }
+                Event::Died { at, .. } => {
+                    self.state = State::GameOver;
+                    self.flash = 0.35;
+                    self.spawn_death_particles(at);
+                }
+                Event::Won => self.state = State::Won,
             }
         }
-        self.snake.push_front((nx, ny));
-        if growing {
-            self.score += POINTS_PER_FOOD;
-            self.best = self.best.max(self.score);
-            self.foods += 1;
-            self.tick_interval = (BASE_TICK - TICK_STEP * self.foods as f32).max(MIN_TICK);
-            self.flash = 0.12;
-            self.spawn_eat_particles();
-            if self.snake.len() >= (GRID_W * GRID_H) as usize {
-                self.state = State::Won;
-                self.best = self.best.max(self.score);
-                return;
-            }
-            self.spawn_food();
-        } else {
-            self.snake.pop_back();
-        }
+        self.best = self.best.max(self.world.score());
     }
 
-    fn die(&mut self, reason: Death) {
-        self.state = State::GameOver;
-        self.death = Some(reason);
-        self.flash = 0.35;
-        self.best = self.best.max(self.score);
-        self.spawn_death_particles();
-    }
-
-    fn spawn_eat_particles(&mut self) {
-        let c = cell_center(self.food.0, self.food.1);
+    fn spawn_eat_particles(&mut self, at: Cell) {
+        let c = cell_center(at);
         let mut parts = Vec::new();
         for i in 0..14 {
-            let ang = self.rand_f32() * std::f32::consts::TAU;
-            let spd = 45.0 + self.rand_f32() * 130.0;
+            let ang = self.fx_rng.next_f32() * std::f32::consts::TAU;
+            let spd = 45.0 + self.fx_rng.next_f32() * 130.0;
             let color = if i % 3 == 0 { C_ACCENT } else { C_FOOD };
             parts.push(Particle {
                 pos: c,
                 vel: vec2(ang.cos() * spd, ang.sin() * spd),
                 life: 0.45,
                 max_life: 0.45,
-                radius: 2.0 + self.rand_f32() * 2.5,
+                radius: 2.0 + self.fx_rng.next_f32() * 2.5,
                 color,
             });
         }
         self.particles.extend(parts);
     }
 
-    fn spawn_death_particles(&mut self) {
-        let head = *self.snake.front().unwrap();
-        let c = cell_center(head.0, head.1);
+    fn spawn_death_particles(&mut self, head: Cell) {
+        let c = cell_center(head);
         let mut parts = Vec::new();
         for i in 0..22 {
-            let ang = self.rand_f32() * std::f32::consts::TAU;
-            let spd = 40.0 + self.rand_f32() * 150.0;
+            let ang = self.fx_rng.next_f32() * std::f32::consts::TAU;
+            let spd = 40.0 + self.fx_rng.next_f32() * 150.0;
             let color = if i % 2 == 0 { C_FOOD } else { C_ACCENT };
             parts.push(Particle {
                 pos: c,
                 vel: vec2(ang.cos() * spd, ang.sin() * spd),
                 life: 0.6,
                 max_life: 0.6,
-                radius: 2.0 + self.rand_f32() * 2.2,
+                radius: 2.0 + self.fx_rng.next_f32() * 2.2,
                 color,
             });
         }
@@ -405,20 +326,10 @@ impl Game {
 
         match self.state {
             State::Title => {
-                if c.start || c.up || c.down || c.left || c.right {
+                if c.start || !steers(c).is_empty() {
                     self.start_run();
-                    // Steering with an arrow on the title screen turns right away.
-                    if c.up {
-                        self.queue_dir((0, -1));
-                    }
-                    if c.down {
-                        self.queue_dir((0, 1));
-                    }
-                    if c.left {
-                        self.queue_dir((-1, 0));
-                    }
-                    if c.right {
-                        self.queue_dir((1, 0));
+                    for d in steers(c) {
+                        self.world.steer(d);
                     }
                 }
             }
@@ -431,21 +342,13 @@ impl Game {
                     self.start_run();
                     return;
                 }
-                if c.up {
-                    self.queue_dir((0, -1));
-                }
-                if c.down {
-                    self.queue_dir((0, 1));
-                }
-                if c.left {
-                    self.queue_dir((-1, 0));
-                }
-                if c.right {
-                    self.queue_dir((1, 0));
+                for d in steers(c) {
+                    self.world.steer(d);
                 }
                 self.tick_timer += dt;
-                while self.tick_timer >= self.tick_interval && self.state == State::Playing {
-                    self.tick_timer -= self.tick_interval;
+                while self.tick_timer >= self.world.step_interval() && self.state == State::Playing
+                {
+                    self.tick_timer -= self.world.step_interval();
                     self.tick();
                 }
             }
@@ -501,7 +404,7 @@ impl Game {
         let center = WIN_W as f32 * 0.5;
 
         draw_text("SCORE", left, 34.0, 14.0, C_DIM);
-        let score = format!("{}", self.score);
+        let score = format!("{}", self.world.score());
         draw_text(&score, left, 76.0, 40.0, C_TEXT);
 
         let label = "BEST";
@@ -511,11 +414,14 @@ impl Game {
         let bw = measure_text(&best, None, 40, 1.0).width;
         draw_text(&best, right - bw, 76.0, 40.0, C_ACCENT);
 
-        let len = format!("LENGTH {}", self.snake.len());
+        let len = format!("LENGTH {}", self.world.snake().len());
         let len_w = measure_text(&len, None, 16, 1.0).width;
         draw_text(&len, center - len_w * 0.5, 46.0, 16.0, C_TEXT);
 
-        let spd = format!("SPEED {:.1}x", BASE_TICK / self.tick_interval);
+        let spd = format!(
+            "SPEED {:.1}x",
+            self.world.rules().base_interval / self.world.step_interval()
+        );
         let spd_w = measure_text(&spd, None, 14, 1.0).width;
         draw_text(&spd, center - spd_w * 0.5, 70.0, 14.0, C_DIM);
     }
@@ -570,7 +476,7 @@ impl Game {
     }
 
     fn draw_food(&self) {
-        let c = cell_center(self.food.0, self.food.1);
+        let c = cell_center(self.world.food().unwrap_or(Cell::new(0, 0)));
         let pulse = 1.0 + 0.06 * (self.anim * 6.0).sin();
         let r = 9.5 * pulse;
         // soft glow
@@ -584,7 +490,7 @@ impl Game {
     }
 
     fn draw_snake(&self) {
-        let n = self.snake.len();
+        let n = self.world.snake().len();
         if n == 0 {
             return;
         }
@@ -605,19 +511,19 @@ impl Game {
 
         // 1) dark silhouette under the whole body so segments read as one piece
         for i in (1..n).rev() {
-            let a = cell_center(self.snake[i].0, self.snake[i].1);
-            let b = cell_center(self.snake[i - 1].0, self.snake[i - 1].1);
+            let a = cell_center(self.world.snake()[i]);
+            let b = cell_center(self.world.snake()[i - 1]);
             draw_line(a.x, a.y, b.x, b.y, width_of(i) + 3.2, outline);
         }
         for i in (0..n).rev() {
-            let p = cell_center(self.snake[i].0, self.snake[i].1);
+            let p = cell_center(self.world.snake()[i]);
             draw_circle(p.x, p.y, radius_of(i) + 1.7, outline);
         }
 
         // 2) connecting tubes, tail -> head
         for i in (1..n).rev() {
-            let a = cell_center(self.snake[i].0, self.snake[i].1);
-            let b = cell_center(self.snake[i - 1].0, self.snake[i - 1].1);
+            let a = cell_center(self.world.snake()[i]);
+            let b = cell_center(self.world.snake()[i - 1]);
             let t = i as f32 / denom;
             let col = mix(C_HEAD, C_TAIL, t);
             draw_line(a.x, a.y, b.x, b.y, width_of(i), col);
@@ -625,7 +531,7 @@ impl Game {
 
         // 3) segment knuckles, tail -> head
         for i in (0..n).rev() {
-            let p = cell_center(self.snake[i].0, self.snake[i].1);
+            let p = cell_center(self.world.snake()[i]);
             let t = i as f32 / denom;
             let col = mix(C_HEAD, C_TAIL, t);
             let r = radius_of(i);
@@ -641,9 +547,10 @@ impl Game {
             }
         }
         // eyes on the head, facing the direction of travel
-        let head = *self.snake.front().unwrap();
-        let h = cell_center(head.0, head.1);
-        let d = vec2(self.dir.0 as f32, self.dir.1 as f32);
+        let head = *self.world.snake().front().unwrap();
+        let h = cell_center(head);
+        let (dx, dy) = self.world.dir().delta();
+        let d = vec2(dx as f32, dy as f32);
         let perp = vec2(-d.y, d.x);
         for s in [-1.0f32, 1.0] {
             let e = h + d * 5.0 + perp * (5.2 * s);
@@ -705,7 +612,11 @@ impl Game {
         let (_, py) = self.overlay_panel(420.0, 220.0);
         text_center("PAUSED", py + 82.0, 48.0, C_GOLD);
         text_center(
-            &format!("SCORE {}   LENGTH {}", self.score, self.snake.len()),
+            &format!(
+                "SCORE {}   LENGTH {}",
+                self.world.score(),
+                self.world.snake().len()
+            ),
             py + 122.0,
             18.0,
             C_TEXT,
@@ -722,13 +633,18 @@ impl Game {
             50.0,
             Color::new(1.0, 0.45, 0.48, 1.0),
         );
-        let reason = match self.death {
-            Some(Death::Wall) => "YOU HIT THE WALL",
-            Some(Death::SelfBite) => "YOU BIT YOURSELF",
-            None => "",
+        let reason = match self.world.status() {
+            Status::Dead(Death::Wall) => "YOU HIT THE WALL",
+            Status::Dead(Death::SelfBite) => "YOU BIT YOURSELF",
+            _ => "",
         };
         text_center(reason, py + 112.0, 16.0, C_DIM);
-        text_center(&format!("SCORE  {}", self.score), py + 164.0, 24.0, C_TEXT);
+        text_center(
+            &format!("SCORE  {}", self.world.score()),
+            py + 164.0,
+            24.0,
+            C_TEXT,
+        );
         text_center(&format!("BEST  {}", self.best), py + 198.0, 20.0, C_ACCENT);
         let c = self.blink_color(C_TEXT);
         text_center("PRESS ENTER TO PLAY AGAIN", py + 252.0, 19.0, c);
@@ -738,7 +654,12 @@ impl Game {
         let (_, py) = self.overlay_panel(440.0, 290.0);
         text_center("YOU WIN", py + 76.0, 52.0, C_GOLD);
         text_center("THE BOARD IS FULL", py + 112.0, 16.0, C_DIM);
-        text_center(&format!("SCORE  {}", self.score), py + 164.0, 24.0, C_TEXT);
+        text_center(
+            &format!("SCORE  {}", self.world.score()),
+            py + 164.0,
+            24.0,
+            C_TEXT,
+        );
         let c = self.blink_color(C_TEXT);
         text_center("PRESS ENTER TO PLAY AGAIN", py + 252.0, 19.0, c);
     }
@@ -827,16 +748,23 @@ async fn run_play() {
 
 /// The base position for the gallery: three apples eaten, 30 points, record 70.
 fn gallery_base() -> Game {
-    let mut g = Game::new(42);
-    g.start_run();
-    g.snake = VecDeque::from([(10, 10), (9, 10), (8, 10), (8, 11), (8, 12), (9, 12)]);
-    g.dir = (1, 0);
-    g.food = (15, 5);
-    g.foods = 3;
-    g.score = 30;
-    g.best = 70;
-    g.tick_interval = BASE_TICK - TICK_STEP * 3.0;
-    g
+    let snake = [
+        Cell::new(10, 10),
+        Cell::new(9, 10),
+        Cell::new(8, 10),
+        Cell::new(8, 11),
+        Cell::new(8, 12),
+        Cell::new(9, 12),
+    ];
+    let world = World::with_state(
+        Rules::default(),
+        42,
+        &snake,
+        Dir::Right,
+        Cell::new(15, 5),
+        3,
+    );
+    Game::from_world(world, 70)
 }
 
 fn gallery_scene(name: &str) -> Game {
@@ -848,10 +776,17 @@ fn gallery_scene(name: &str) -> Game {
             g
         }
         "gameover" => {
-            let mut g = gallery_base();
-            g.snake = VecDeque::from([(19, 10), (18, 10), (17, 10)]);
-            g.dir = (1, 0);
-            g.queued.clear();
+            // One step into the wall, with the base score.
+            let snake = [Cell::new(19, 10), Cell::new(18, 10), Cell::new(17, 10)];
+            let world = World::with_state(
+                Rules::default(),
+                42,
+                &snake,
+                Dir::Right,
+                Cell::new(15, 5),
+                3,
+            );
+            let mut g = Game::from_world(world, 70);
             g.tick();
             g
         }
@@ -888,157 +823,5 @@ async fn main() {
     match parse_mode() {
         Mode::Play => run_play().await,
         Mode::Gallery(dir) => run_gallery(&dir).await,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// A game in the middle of a run, with the snake written head first.
-    fn setup(snake: &[(i32, i32)], dir: (i32, i32), food: (i32, i32)) -> Game {
-        let mut g = Game::new(42);
-        g.state = State::Playing;
-        g.snake = snake.iter().copied().collect();
-        g.dir = dir;
-        g.queued.clear();
-        g.food = food;
-        g
-    }
-
-    #[test]
-    fn wall_kills_and_head_stays_inside() {
-        let mut g = setup(&[(19, 10), (18, 10), (17, 10)], (1, 0), (0, 0));
-        g.tick();
-        assert!(matches!(g.state, State::GameOver));
-        assert!(matches!(g.death, Some(Death::Wall)));
-        assert_eq!(*g.snake.front().unwrap(), (19, 10));
-    }
-
-    #[test]
-    fn biting_own_body_kills() {
-        let mut g = setup(&[(5, 5), (5, 6), (6, 6), (6, 5), (7, 5)], (0, -1), (0, 0));
-        g.queue_dir((1, 0));
-        g.tick();
-        assert!(matches!(g.state, State::GameOver));
-        assert!(matches!(g.death, Some(Death::SelfBite)));
-    }
-
-    #[test]
-    fn tail_moves_away_so_turning_into_it_is_safe() {
-        let mut g = setup(&[(5, 5), (5, 6), (6, 6), (6, 5)], (0, -1), (0, 0));
-        g.queue_dir((1, 0));
-        g.tick();
-        assert!(matches!(g.state, State::Playing));
-        assert_eq!(*g.snake.front().unwrap(), (6, 5));
-    }
-
-    #[test]
-    fn reverse_turn_is_ignored() {
-        let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (0, 0));
-        g.queue_dir((-1, 0));
-        g.tick();
-        assert_eq!(*g.snake.front().unwrap(), (11, 10));
-    }
-
-    #[test]
-    fn third_queued_turn_is_dropped() {
-        let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (0, 0));
-        g.queue_dir((-1, 0)); // reverse: ignored
-        g.tick(); // head at (11, 10)
-        g.queue_dir((0, -1)); // up
-        g.queue_dir((-1, 0)); // left
-        g.queue_dir((0, 1)); // down: queue is full, dropped
-        g.tick();
-        g.tick();
-        g.tick();
-        assert!(matches!(g.state, State::Playing));
-        assert_eq!(*g.snake.front().unwrap(), (9, 9));
-    }
-
-    #[test]
-    fn eating_grows_scores_and_spawns_food() {
-        let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (11, 10));
-        g.tick();
-        assert_eq!(g.snake.len(), 4);
-        assert_eq!(g.score, 10);
-        assert_eq!(g.foods, 1);
-        assert!(!g.snake.contains(&g.food));
-    }
-
-    #[test]
-    fn speed_curve_matches_spec() {
-        let cases: [(u32, f32); 6] = [
-            (0, 0.140),
-            (1, 0.1365),
-            (10, 0.105),
-            (21, 0.0665),
-            (22, 0.065),
-            (397, 0.065),
-        ];
-        for (apples, seconds) in cases {
-            let mut g = setup(&[(10, 10), (9, 10), (8, 10)], (1, 0), (11, 10));
-            g.start_run();
-            g.foods = apples.saturating_sub(1);
-            g.snake = VecDeque::from([(10, 10), (9, 10), (8, 10)]);
-            if apples > 0 {
-                g.food = (11, 10);
-                g.dir = (1, 0);
-                g.tick();
-            }
-            assert!(
-                (g.tick_interval - seconds).abs() < 1e-5,
-                "{apples} apples: {} != {seconds}",
-                g.tick_interval
-            );
-        }
-    }
-
-    /// Automatic pilot: a loop through all 400 cells, so it never dies.
-    fn lap(c: (i32, i32)) -> (i32, i32) {
-        match c {
-            (0, 0) => (1, 0),
-            (0, _) => (0, -1),
-            (x, y) if y % 2 == 0 => {
-                if x < GRID_W - 1 {
-                    (1, 0)
-                } else {
-                    (0, 1)
-                }
-            }
-            (x, y) => {
-                if x > 1 || y == GRID_H - 1 {
-                    (-1, 0)
-                } else {
-                    (0, 1)
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn pilot_wins_for_known_seeds() {
-        let cases = [
-            (1u64, (9, 13), 38719),
-            (7, (10, 5), 39413),
-            (42, (8, 11), 40899),
-        ];
-        for (seed, first_apple, steps_to_win) in cases {
-            let mut g = Game::new(seed);
-            g.start_run();
-            assert_eq!(g.food, first_apple, "seed {seed}: first apple");
-            let mut steps = 0;
-            while g.state == State::Playing {
-                let d = lap(*g.snake.front().unwrap());
-                g.queue_dir(d);
-                g.tick();
-                steps += 1;
-                assert!(steps < 100_000, "seed {seed}: pilot did not finish");
-            }
-            assert!(matches!(g.state, State::Won), "seed {seed}: not won");
-            assert_eq!(g.score, 3970, "seed {seed}: score");
-            assert_eq!(g.snake.len(), 400, "seed {seed}: length");
-            assert_eq!(steps, steps_to_win, "seed {seed}: steps");
-        }
     }
 }
