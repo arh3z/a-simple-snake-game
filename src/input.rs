@@ -12,6 +12,7 @@ pub struct Actions {
     pub start: bool,
     pub pause: bool,
     pub restart: bool,
+    pub mute: bool,
 }
 
 pub fn read_actions() -> Actions {
@@ -25,6 +26,7 @@ pub fn read_actions() -> Actions {
             || is_key_pressed(KeyCode::Space),
         pause: is_key_pressed(KeyCode::P) || is_key_pressed(KeyCode::Escape),
         restart: is_key_pressed(KeyCode::R),
+        mute: is_key_pressed(KeyCode::M),
     }
 }
 

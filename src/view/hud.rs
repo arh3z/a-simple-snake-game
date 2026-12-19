@@ -48,7 +48,7 @@ pub fn draw(app: &App) {
 }
 
 pub fn footer() {
-    let hint = "ARROWS / WASD  MOVE      P  PAUSE      R  RESTART";
+    let hint = "ARROWS / WASD  MOVE      P  PAUSE      R  RESTART      M  SOUND";
     let w = measure_text(hint, None, 15, 1.0).width;
     draw_text(hint, (WIN_W as f32 - w) * 0.5, 736.0, 15.0, C_DIM);
 }

@@ -22,7 +22,7 @@ pub fn draw(app: &App) {
         Screen::Paused => panels::pause(app),
         Screen::GameOver => panels::game_over(app),
         Screen::Won => panels::won(app),
-        Screen::Playing => {}
+        Screen::Playing | Screen::Ending { .. } => {}
     }
     if let Some(f) = &app.fx.flash {
         let c = f.color;
