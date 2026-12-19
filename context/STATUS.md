@@ -20,6 +20,10 @@
     genera el evento `Died` (test `a_crash_is_reported_to_the_sound` en la nube), así que el fallo
     está en la web. El aviso de `glBindTexture` salió una vez y desapareció. Hay un diagnóstico
     en `audio.rs`: `info!`/`error!` de miniquad, que llegan a la consola del navegador.
+    Resultado del diagnóstico: el sonido de choque carga (`loaded: true`) y se llama a reproducirlo.
+    Los WAV son válidos (mono, 16 bits, 22 050 Hz, pico 11.367). Experimento temporal: el choque usa
+    las notas de comer (commit de esta fecha, «Temporarily play the eat sound on death»). `DIED`
+    lleva `allow(dead_code)` mientras dure el experimento.
   - **Icono y consola sin probar en Windows.** El icono se ha visto como imagen de 64 px, no en la
     barra de tareas. `windows_subsystem` se comprueba con una compilación `--release`.
   - **Galería:** las cinco capturas cambian en los bordes de las letras, como indica 5.1. Hay que

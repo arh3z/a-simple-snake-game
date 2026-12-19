@@ -9,6 +9,7 @@ const VOLUME: f32 = 0.35;
 
 /// Each note is (frequency in Hz, seconds).
 const ATE: &[(f32, f32)] = &[(520.0, 0.05), (780.0, 0.07)];
+#[allow(dead_code)] // EXPERIMENT: unused while the death sound is the eat sound.
 const DIED: &[(f32, f32)] = &[(220.0, 0.12), (130.0, 0.22)];
 const WON: &[(f32, f32)] = &[(523.0, 0.12), (659.0, 0.12), (784.0, 0.12), (1047.0, 0.12)];
 
@@ -56,7 +57,8 @@ impl Sounds {
     pub async fn load() -> Self {
         Sounds {
             ate: load("ate", ATE).await,
-            died: load("died", DIED).await,
+            // EXPERIMENT (temporary): the death sound uses the eat notes.
+            died: load("died", ATE).await,
             won: load("won", WON).await,
             muted: false,
         }
