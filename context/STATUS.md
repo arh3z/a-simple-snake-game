@@ -2,7 +2,7 @@
 
 ## Ahora
 
-- **Fase:** 0 terminada en la rama `phase-0`, pendiente de revisión de Rares
+- **Fase:** 0 terminada en la rama `phase-0`, pendiente de revisión de Rares (la clippy de Windows es 1.100 y ya se corrigió un aviso)
 - **Rama:** `phase-0` (commits locales, sin subir)
 - **Siguiente tarea:** 1.1, cuando `phase-0` esté en `main` y exista `phase-1`
 - **Bloqueos:**

@@ -806,8 +806,8 @@ fn save_png(img: &Image, path: &str) {
     ensure_parent(path);
     // Translucent fills leave alpha below 255 in the buffer; a PNG must be opaque.
     let mut opaque = img.clone();
-    for px in opaque.bytes.chunks_exact_mut(4) {
-        px[3] = 255;
+    for alpha in (3..opaque.bytes.len()).step_by(4) {
+        opaque.bytes[alpha] = 255;
     }
     opaque.export_png(path);
 }

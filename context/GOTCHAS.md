@@ -26,3 +26,5 @@ Cosas que no son obvias y ya han costado tiempo. Formato: síntoma, causa y solu
   viene de otra, regénerala desde el commit con que empezó la fase.
 - **El hook de commit no corre si no es ejecutable en git.** Git avisa «hook was ignored». Comprueba
   con `git ls-files -s .githooks/pre-commit`: debe mostrar `100755`.
+- **Clippy más nuevo marca `chunks_exact_mut(4)`.** Desde clippy 1.100 (Windows de Rares) avisa de
+  `chunks_exact_mut` con tamaño constante y `-D warnings` falla. Usa un bucle con índices.
