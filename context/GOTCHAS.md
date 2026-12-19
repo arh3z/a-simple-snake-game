@@ -21,3 +21,6 @@ Cosas que no son obvias y ya han costado tiempo. Formato: síntoma, causa y solu
 - **`.cargo/config.toml` y `rust-toolchain.toml` son de este PC.** Apuntan a un enlazador
   instalado aquí. Están en `.gitignore` a propósito: no los borres ni los subas.
 - **En Linux sin tarjeta de sonido** aparece un `panic` del hilo de audio. El juego sigue.
+- **Los hashes de la galería pueden cambiar de una máquina a otra.** No se ha comprobado que Windows
+  y Linux con Xvfb dibujen igual. Genera `shots/base` y `shots/new` en la misma máquina; si la base
+  viene de otra, regénerala desde el commit con que empezó la fase.
