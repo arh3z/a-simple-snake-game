@@ -876,6 +876,7 @@ enum Mode {
     Play,
     Screenshot(String),
     SelfTest(String),
+    Gallery(String),
 }
 
 fn parse_mode() -> Mode {
@@ -890,6 +891,10 @@ fn parse_mode() -> Mode {
             }
             "--self-test" if i + 1 < argv.len() => {
                 mode = Mode::SelfTest(argv[i + 1].clone());
+                i += 1;
+            }
+            "--gallery" if i + 1 < argv.len() => {
+                mode = Mode::Gallery(argv[i + 1].clone());
                 i += 1;
             }
             _ => {}
@@ -924,7 +929,12 @@ fn ensure_parent(path: &str) {
 
 fn save_png(img: &Image, path: &str) {
     ensure_parent(path);
-    img.export_png(path);
+    // Translucent fills leave alpha below 255 in the buffer; a PNG must be opaque.
+    let mut opaque = img.clone();
+    for px in opaque.bytes.chunks_exact_mut(4) {
+        px[3] = 255;
+    }
+    opaque.export_png(path);
 }
 
 fn json_escape(s: &str) -> String {
@@ -1000,6 +1010,64 @@ async fn run_screenshot(path: &str) {
         }
         next_frame().await;
     }
+}
+
+/// The base position for the gallery: three apples eaten, 30 points, record 70.
+fn gallery_base() -> Game {
+    let mut g = Game::new(42);
+    g.start_run();
+    g.snake = VecDeque::from([(10, 10), (9, 10), (8, 10), (8, 11), (8, 12), (9, 12)]);
+    g.dir = (1, 0);
+    g.food = (15, 5);
+    g.foods = 3;
+    g.score = 30;
+    g.best = 70;
+    g.tick_interval = BASE_TICK - TICK_STEP * 3.0;
+    g
+}
+
+fn gallery_scene(name: &str) -> Game {
+    match name {
+        "title" => Game::new(42),
+        "paused" => {
+            let mut g = gallery_base();
+            g.state = State::Paused;
+            g
+        }
+        "gameover" => {
+            let mut g = gallery_base();
+            g.snake = VecDeque::from([(19, 10), (18, 10), (17, 10)]);
+            g.dir = (1, 0);
+            g.queued.clear();
+            g.tick();
+            g
+        }
+        "won" => {
+            let mut g = gallery_base();
+            g.state = State::Won;
+            g
+        }
+        _ => gallery_base(),
+    }
+}
+
+/// Writes one PNG per screen. Every frame is deterministic: no clock, fixed time step.
+async fn run_gallery(dir: &str) {
+    for name in ["title", "playing", "paused", "gameover", "won"] {
+        let mut g = gallery_scene(name);
+        let frames = if name == "playing" { 3 } else { 60 };
+        for i in 0..frames {
+            g.update(FIXED_DT, &Controls::default());
+            g.draw();
+            if i + 1 == frames {
+                let img = get_screen_data();
+                save_png(&img, &format!("{dir}/{name}.png"));
+            }
+            next_frame().await;
+        }
+        println!("snake: saved {dir}/{name}.png");
+    }
+    std::process::exit(0);
 }
 
 async fn run_self_test(path: &str) {
@@ -1145,6 +1213,7 @@ async fn main() {
         Mode::Play => run_play().await,
         Mode::Screenshot(path) => run_screenshot(&path).await,
         Mode::SelfTest(path) => run_self_test(&path).await,
+        Mode::Gallery(dir) => run_gallery(&dir).await,
     }
 }
 

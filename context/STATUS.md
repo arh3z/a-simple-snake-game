@@ -4,8 +4,8 @@
 
 - **Fase:** 0, red de seguridad
 - **Rama:** `phase-0`
-- **Siguiente tarea:** 0.5
-- **Bloqueos:** ninguno
+- **Siguiente tarea:** 0.6
+- **Bloqueos:** ninguno. `shots/base` se generó en la nube (Linux + Xvfb); hay que regenerarla en Windows antes de comparar.
 
 ## Situación del proyecto
 
