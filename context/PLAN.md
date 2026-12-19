@@ -12,7 +12,7 @@ Una rama y un pull request por fase. Un commit por tarea. El detalle de cada tar
 - [x] 0.5 Capturas opacas y opción `--gallery`
 - [x] 0.6 Quitar `--screenshot`, `--self-test` y el código de Windows
 - [x] 0.7 Integración continua
-- [ ] 0.8 Documentación al día
+- [x] 0.8 Documentación al día
 
 **Terminada cuando:** `cargo test` pasa sin abrir ventana y falla si se quitan las paredes o el
 choque con el cuerpo. La galería es idéntica antes y después de la tarea 0.6.
