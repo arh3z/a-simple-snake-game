@@ -1,0 +1,13 @@
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - run: gh release create $env:GITHUB_REF_NAME target/release/snake.exe --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }

@@ -1,5 +1,6 @@
 //! The best score, kept between runs. A missing or damaged file counts as 0.
 
+#[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
 
 #[cfg(target_arch = "wasm32")]

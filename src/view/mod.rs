@@ -13,6 +13,7 @@ use theme::*;
 
 /// Draws one frame, in this order: HUD, board, screen overlay, flash.
 pub fn draw(app: &App) {
+    set_camera(&camera());
     clear_background(C_BG);
     hud::draw(app);
     hud::footer();

@@ -134,5 +134,31 @@ pub fn mix(a: Color, b: Color, t: f32) -> Color {
 
 pub fn text_center(text: &str, y: f32, size: f32, color: Color) {
     let w = measure_text(text, None, size as u16, 1.0).width;
-    draw_text(text, (WIN_W as f32 - w) * 0.5, y, size, color);
+    draw_label(text, (WIN_W as f32 - w) * 0.5, y, size, color);
+}
+
+/// The camera that maps logical pixels (`WIN_W` x `WIN_H`) onto the window, whatever its size.
+pub fn camera() -> Camera2D {
+    Camera2D {
+        target: vec2(WIN_W as f32 / 2.0, WIN_H as f32 / 2.0),
+        zoom: vec2(2.0 / WIN_W as f32, 2.0 / WIN_H as f32),
+        ..Default::default()
+    }
+}
+
+/// Text in logical pixels. `camera_font_scale` keeps the glyphs sharp when the window is scaled.
+pub fn draw_label(text: &str, x: f32, y: f32, size: f32, color: Color) {
+    let (font_size, font_scale, font_scale_aspect) = camera_font_scale(size);
+    draw_text_ex(
+        text,
+        x,
+        y,
+        TextParams {
+            font_size,
+            font_scale,
+            font_scale_aspect,
+            color,
+            ..Default::default()
+        },
+    );
 }

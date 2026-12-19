@@ -32,25 +32,25 @@ pub fn draw(app: &App) {
     let right = BOARD_X + GRID_W as f32 * CELL;
     let center = WIN_W as f32 * 0.5;
 
-    draw_text("SCORE", left, 34.0, 14.0, C_DIM);
-    draw_text(&l.score, left, 76.0, 40.0, C_TEXT);
+    draw_label("SCORE", left, 34.0, 14.0, C_DIM);
+    draw_label(&l.score, left, 76.0, 40.0, C_TEXT);
 
     let label = "BEST";
     let lw = measure_text(label, None, 14, 1.0).width;
-    draw_text(label, right - lw, 34.0, 14.0, C_DIM);
+    draw_label(label, right - lw, 34.0, 14.0, C_DIM);
     let bw = measure_text(&l.best, None, 40, 1.0).width;
-    draw_text(&l.best, right - bw, 76.0, 40.0, C_ACCENT);
+    draw_label(&l.best, right - bw, 76.0, 40.0, C_ACCENT);
 
     let len_w = measure_text(&l.length, None, 16, 1.0).width;
-    draw_text(&l.length, center - len_w * 0.5, 46.0, 16.0, C_TEXT);
+    draw_label(&l.length, center - len_w * 0.5, 46.0, 16.0, C_TEXT);
     let spd_w = measure_text(&l.speed, None, 14, 1.0).width;
-    draw_text(&l.speed, center - spd_w * 0.5, 70.0, 14.0, C_DIM);
+    draw_label(&l.speed, center - spd_w * 0.5, 70.0, 14.0, C_DIM);
 }
 
 pub fn footer() {
     let hint = "ARROWS / WASD  MOVE      P  PAUSE      R  RESTART      M  SOUND";
     let w = measure_text(hint, None, 15, 1.0).width;
-    draw_text(hint, (WIN_W as f32 - w) * 0.5, 736.0, 15.0, C_DIM);
+    draw_label(hint, (WIN_W as f32 - w) * 0.5, 736.0, 15.0, C_DIM);
 }
 
 #[cfg(test)]

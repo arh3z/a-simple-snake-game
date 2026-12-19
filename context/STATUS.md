@@ -2,17 +2,25 @@
 
 ## Ahora
 
-- **Fase:** 4, sensación de juego. Tareas 4.1 a 4.6 hechas en `phase-4`, sin subir.
-- **Rama:** `phase-4`, creada desde `main` (0ed892b).
-- **Siguiente tarea:** 4.7, que hace Rares jugando: revisar la curva y los sonidos.
+- **Fase:** 5, publicar. Tareas 5.1, 5.2 y 5.5 hechas en `phase-5`. Las 5.3 y 5.4 tienen el código
+  escrito, pero no están comprobadas. 5.6 la hace Rares.
+- **Rama:** `phase-5`, creada desde `main` (0516c70). Pull request abierto por Rares.
+- **Siguiente tarea:** 5.3 (activar Pages con origen «GitHub Actions» y ver el workflow Web tras el
+  merge) y 5.4 (icono y consola en Windows).
 - **Bloqueos:**
-  - Comprobar en Windows `cargo fmt`, `clippy`, `cargo test --workspace` y la galería contra la
-    base regenerada desde `0ed892b`. Aquí se comprobó en Linux.
-  - Hay que escuchar los tres sonidos. En Linux no se pueden oír.
-  - El código de web (`record.rs` con `cfg(wasm32)`) no se ha compilado: la nube no tiene el
-    target `wasm32-unknown-unknown`. Se comprueba en la fase 5.
-  - Cambio de número pedido por la fase: la curva nueva reemplaza a la de la fase 0. Los tests de
-    la curva se han actualizado a los valores de `SPEC.md`, no se han debilitado.
+  - **Web comprobada en el PC de Rares (5.2):** compila para `wasm32`; en Chrome se ve entera a
+    900 × 600, el récord sobrevive a recargar y los sonidos se oyen tras la primera tecla. Al
+    principio pareció que el de choque no sonaba; un diagnóstico en la consola mostró que carga y se
+    reproduce, y Rares confirmó después que se oye. El experimento y los mensajes se han quitado.
+  - **La nube no compila para `wasm32`:** el proxy rechaza `static.rust-lang.org` (403). Se compila
+    en el PC de Rares con los comandos de `SPEC.md` (5.2).
+  - **Workflows sin ejecutar.** `checkout@v7` funciona (el CI del pull request pasa).
+    `upload-pages-artifact@v5` y `deploy-pages@v5` existen según sus páginas de versiones, pero
+    `web.yml` y `release.yml` no se han ejecutado nunca.
+  - **Icono y consola sin probar en Windows.** El icono se ha visto como imagen de 64 px, no en la
+    barra de tareas. `windows_subsystem` se comprueba con una compilación `--release`.
+  - **Licencia:** el repositorio no tiene archivo de licencia y el README no menciona ninguna.
+    Rares decide antes de la versión 1.0.0. Falta también el GIF del README.
 
 ## Situación del proyecto
 
@@ -32,6 +40,19 @@ Hecho: tareas y commits.
 Comprobado: qué se ejecutó y con qué resultado.
 Pendiente: lo que queda a medias, dudas para Rares.
 ```
+
+### 2026-12-19 · Claude Haiku 5.5 · fase 5
+
+Hecho: tarea 5.1 (cámara `camera()` y `draw_label` con `camera_font_scale`), 5.5 (README en inglés).
+Escritos sin comprobar: `web/index.html` y `mq_js_bundle.js` (copiado del crate 0.4.16), los dos
+workflows de `.github/workflows/`, y el icono generado en código (`src/icon.rs`) con
+`windows_subsystem` en `main.rs`.
+Comprobado: `cargo fmt --all --check` y `cargo clippy -D warnings` sin avisos; `cargo test --workspace`
+pasa (12 en `main`, incluidos 2 nuevos del icono). La galería coincide con la base de la fase 4 solo
+en los bordes de las letras, y se renovó `shots/base`. El icono de 64 px se vio como imagen. El YAML
+de los workflows es válido.
+Pendiente: compilar para `wasm32` y probar la web en Chrome (5.2); ejecutar los dos workflows en
+GitHub (5.3); el icono y la consola en Windows (5.4); la licencia del proyecto.
 
 ### 2026-12-19 · Claude Haiku 5.5 · fase 4
 

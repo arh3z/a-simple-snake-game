@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 //! Snake: a classic grid game built with macroquad.
 //!
 //! Usage:
@@ -9,6 +11,7 @@ mod app;
 mod audio;
 mod fx;
 mod gallery;
+mod icon;
 mod input;
 mod record;
 mod view;
@@ -47,6 +50,7 @@ fn window_conf() -> Conf {
         window_resizable: false,
         high_dpi: false,
         sample_count: 0,
+        icon: Some(icon::icon()),
         ..Default::default()
     }
 }
