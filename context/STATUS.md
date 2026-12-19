@@ -2,34 +2,25 @@
 
 ## Ahora
 
-- **Fase:** 5, publicar. Tareas 5.1 y 5.5 hechas en `phase-5`. Las 5.2, 5.3 y 5.4 tienen el código
+- **Fase:** 5, publicar. Tareas 5.1, 5.2 y 5.5 hechas en `phase-5`. Las 5.3 y 5.4 tienen el código
   escrito, pero no están comprobadas. 5.6 la hace Rares.
-- **Rama:** `phase-5`, creada desde `main` (0516c70).
-- **Siguiente tarea:** 5.2 (comprobar la versión web en Chrome).
+- **Rama:** `phase-5`, creada desde `main` (0516c70). Pull request abierto por Rares.
+- **Siguiente tarea:** 5.3 (activar Pages con origen «GitHub Actions» y ver el workflow Web tras el
+  merge) y 5.4 (icono y consola en Windows).
 - **Bloqueos:**
-  - **Compilado para `wasm32` en el PC de Rares** (`cargo build --release --target wasm32-unknown-unknown`).
-    Dio un aviso de import sin usar en `record.rs`, corregido en el commit de esta fecha. Falta la
-    prueba en Chrome, que es la que cierra 5.2.
-  - **No compilado para `wasm32` aquí.** La nube no puede descargar `static.rust-lang.org` (el proxy
-    lo rechaza con 403). Hay que compilar en el PC de Rares, con los comandos de `SPEC.md` (5.2).
-  - **Workflows sin probar.** Nunca se han ejecutado en GitHub. Las versiones `actions/checkout@v7`,
-    `upload-pages-artifact@v5` y `deploy-pages@v5` vienen de la especificación y no se han
-    verificado.
-  - **Web en Chrome (5.2):** el juego se ve entero a 900 × 600 y el récord sobrevive a recargar. El
-    sonido de comer se oye; el de choque no se oye en la web, aunque en escritorio sí. Un choque
-    genera el evento `Died` (test `a_crash_is_reported_to_the_sound` en la nube), así que el fallo
-    está en la web. El aviso de `glBindTexture` salió una vez y desapareció. Hay un diagnóstico
-    en `audio.rs`: `info!`/`error!` de miniquad, que llegan a la consola del navegador.
-    Resultado del diagnóstico: el sonido de choque carga (`loaded: true`) y se llama a reproducirlo.
-    Los WAV son válidos (mono, 16 bits, 22 050 Hz, pico 11.367). Experimento temporal: el choque usa
-    las notas de comer (commit de esta fecha, «Temporarily play the eat sound on death»). `DIED`
-    lleva `allow(dead_code)` mientras dure el experimento.
+  - **Web comprobada en el PC de Rares (5.2):** compila para `wasm32`; en Chrome se ve entera a
+    900 × 600, el récord sobrevive a recargar y los sonidos se oyen tras la primera tecla. Al
+    principio pareció que el de choque no sonaba; un diagnóstico en la consola mostró que carga y se
+    reproduce, y Rares confirmó después que se oye. El experimento y los mensajes se han quitado.
+  - **La nube no compila para `wasm32`:** el proxy rechaza `static.rust-lang.org` (403). Se compila
+    en el PC de Rares con los comandos de `SPEC.md` (5.2).
+  - **Workflows sin ejecutar.** `checkout@v7` funciona (el CI del pull request pasa).
+    `upload-pages-artifact@v5` y `deploy-pages@v5` existen según sus páginas de versiones, pero
+    `web.yml` y `release.yml` no se han ejecutado nunca.
   - **Icono y consola sin probar en Windows.** El icono se ha visto como imagen de 64 px, no en la
     barra de tareas. `windows_subsystem` se comprueba con una compilación `--release`.
-  - **Galería:** las cinco capturas cambian en los bordes de las letras, como indica 5.1. Hay que
-    mirarlas a mano, no solo el hash.
-  - **Licencia:** el repositorio no tiene archivo de licencia. El README no menciona ninguna.
-    Pregunta a Rares qué licencia quiere antes de publicar.
+  - **Licencia:** el repositorio no tiene archivo de licencia y el README no menciona ninguna.
+    Rares decide antes de la versión 1.0.0. Falta también el GIF del README.
 
 ## Situación del proyecto
 

@@ -28,3 +28,9 @@ Cosas que no son obvias y ya han costado tiempo. Formato: síntoma, causa y solu
   con `git ls-files -s .githooks/pre-commit`: debe mostrar `100755`.
 - **Clippy más nuevo marca `chunks_exact_mut(4)`.** Desde clippy 1.100 (Windows de Rares) avisa de
   `chunks_exact_mut` con tamaño constante y `-D warnings` falla. Usa un bucle con índices.
+- **Avisos en la consola de la web que no son fallos.** «Plugin … is not used in the rust code»
+  (también `snake_record`, porque se importa desde `env`), «AudioContext … gesto del usuario» hasta
+  la primera tecla, y un `glBindTexture … deleted texture` que sale una vez al arrancar.
+- **`eprintln!` no llega a la consola del navegador.** Usa `miniquad::error!` o `info!` y pasa los
+  valores como argumentos: con `{nombre}` dentro del texto y sin argumentos no se sustituye.
+

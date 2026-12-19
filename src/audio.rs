@@ -9,7 +9,6 @@ const VOLUME: f32 = 0.35;
 
 /// Each note is (frequency in Hz, seconds).
 const ATE: &[(f32, f32)] = &[(520.0, 0.05), (780.0, 0.07)];
-#[allow(dead_code)] // EXPERIMENT: unused while the death sound is the eat sound.
 const DIED: &[(f32, f32)] = &[(220.0, 0.12), (130.0, 0.22)];
 const WON: &[(f32, f32)] = &[(523.0, 0.12), (659.0, 0.12), (784.0, 0.12), (1047.0, 0.12)];
 
@@ -57,8 +56,7 @@ impl Sounds {
     pub async fn load() -> Self {
         Sounds {
             ate: load("ate", ATE).await,
-            // EXPERIMENT (temporary): the death sound uses the eat notes.
-            died: load("died", ATE).await,
+            died: load("died", DIED).await,
             won: load("won", WON).await,
             muted: false,
         }
@@ -68,12 +66,11 @@ impl Sounds {
         if self.muted {
             return;
         }
-        let (name, sound) = match event {
-            Event::Ate { .. } => ("ate", &self.ate),
-            Event::Died { .. } => ("died", &self.died),
-            Event::Won => ("won", &self.won),
+        let sound = match event {
+            Event::Ate { .. } => &self.ate,
+            Event::Died { .. } => &self.died,
+            Event::Won => &self.won,
         };
-        macroquad::miniquad::info!("snake: play {name} (loaded: {})", sound.is_some());
         if let Some(sound) = sound {
             play_sound_once(sound);
         }
@@ -82,12 +79,9 @@ impl Sounds {
 
 async fn load(name: &str, notes: &[(f32, f32)]) -> Option<Sound> {
     match load_sound_from_bytes(&wav(notes)).await {
-        Ok(sound) => {
-            macroquad::miniquad::info!("snake: sound {name} loaded");
-            Some(sound)
-        }
+        Ok(sound) => Some(sound),
         Err(e) => {
-            macroquad::miniquad::error!("snake: sound {name} unavailable: {e:?}");
+            macroquad::miniquad::error!("snake: sound {} unavailable: {:?}", name, e);
             None
         }
     }

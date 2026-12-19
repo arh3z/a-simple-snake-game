@@ -59,7 +59,7 @@ línea y la galería coincide con `shots/base`.
 ## Fase 5: publicar
 
 - [x] 5.1 Escalar el juego a la ventana
-- [ ] 5.2 Página web
+- [x] 5.2 Página web
 - [ ] 5.3 Publicación automática: web y ejecutable
 - [ ] 5.4 Icono y ejecutable sin consola
 - [x] 5.5 README en inglés
