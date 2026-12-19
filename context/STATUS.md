@@ -2,15 +2,13 @@
 
 ## Ahora
 
-- **Fase:** 2, separar la presentación. Tareas 2.1 a 2.5 hechas en `phase-2`, sin subir.
-- **Rama:** `phase-2`, creada desde `main` (23bd8e9).
-- **Siguiente tarea:** 3.1
+- **Fase:** 3, corregir los fallos visuales. Tareas 3.1 a 3.3 hechas en `phase-3`, sin subir.
+- **Rama:** `phase-3`, creada desde `main` (634a31a).
+- **Siguiente tarea:** 4.1 (fase 4, después de que Rares suba y mezcle la fase 3).
 - **Bloqueos:**
-  - Comprobar en Windows `cargo fmt`, `clippy`, `cargo test --workspace` y la galería contra
-    `shots/base` regenerada desde `23bd8e9`. Aquí se comprobó en Linux.
-  - Las tres tareas van en un solo commit, como en la fase 1.
-  - Los reinicios de partida usan `seeds.next_u32()` en lugar del paso lineal de la fase 1. La
-    partida tras cada reinicio cambia una vez; la de referencia de `core/` no.
+  - Comprobar en Windows `cargo fmt`, `clippy`, `cargo test --workspace` y la galería contra la
+    base regenerada desde `634a31a`. Aquí se comprobó en Linux.
+  - Solo `paused.png` cambia. La manzana ya no pulsa en pausa, como pide la tarea 3.3.
 
 ## Situación del proyecto
 
@@ -30,6 +28,16 @@ Hecho: tareas y commits.
 Comprobado: qué se ejecutó y con qué resultado.
 Pendiente: lo que queda a medias, dudas para Rares.
 ```
+
+### 2026-12-19 · Claude Haiku 5.5 · fase 3
+
+Hecho: tareas 3.1 a 3.3 en `phase-3`. El destello es un `Flash` con color, pico y tiempo; al ganar
+es dorado. Las partículas frenan por segundo, no por fotograma. En pausa no avanzan ni los efectos
+ni `world_time`, pero sí `time`, que sigue para el texto.
+Comprobado: `cargo fmt --all --check` y `cargo clippy -D warnings` sin avisos; `cargo test
+--workspace` pasa, con 3 tests nuevos en `fx.rs` y 1 en `app.rs`. La galería de Linux coincide con
+la base regenerada desde `634a31a` en todas las capturas salvo `paused.png`, como indica la tarea.
+Pendiente: comprobar lo anterior en Windows y revisar `paused.png` a mano.
 
 ### 2026-12-19 · Claude Haiku 5.5 · fase 2
 

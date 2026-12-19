@@ -22,8 +22,10 @@ pub struct App {
     pub fx: Fx,
     /// Seconds since the last step while playing.
     pub clock: f32,
-    /// Animation time. Keeps running on the title and game-over screens.
+    /// Animation time. Keeps running in every screen, pause included.
     pub time: f32,
+    /// Time for things in the world (tongue, apple pulse). Stops while paused.
+    pub world_time: f32,
     /// Seeds for the runs that follow the first one.
     seeds: Rng,
 }
@@ -38,6 +40,7 @@ impl App {
             fx: Fx::new(seed),
             clock: 0.0,
             time: 0.0,
+            world_time: 0.0,
             seeds: Rng::new(!seed),
         }
     }
@@ -51,13 +54,17 @@ impl App {
             fx: Fx::new(0),
             clock: 0.0,
             time: 0.0,
+            world_time: 0.0,
             seeds: Rng::new(!0),
         }
     }
 
     pub fn update(&mut self, dt: f32, actions: &Actions) {
         self.time += dt;
-        self.fx.update(dt);
+        if self.screen != Screen::Paused {
+            self.world_time += dt;
+            self.fx.update(dt);
+        }
         match self.screen {
             Screen::Title => {
                 if actions.start || !steers(actions).is_empty() {
@@ -119,5 +126,33 @@ impl App {
             }
         }
         self.best = self.best.max(self.world.score());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use macroquad::prelude::*;
+    use snake_core::{Rules, World};
+
+    #[test]
+    fn pause_freezes_particles() {
+        let world = World::new(Rules::default(), 1);
+        let mut app = App::scene(world, Screen::Playing, 0);
+        app.fx.particles.push(crate::fx::Particle {
+            pos: vec2(50.0, 50.0),
+            vel: vec2(100.0, 0.0),
+            life: 0.45,
+            max_life: 0.45,
+            radius: 2.0,
+            color: WHITE,
+        });
+        app.screen = Screen::Paused;
+        let before = app.fx.particles[0].pos;
+        for _ in 0..30 {
+            app.update(1.0 / 60.0, &Actions::default());
+        }
+        assert_eq!(app.fx.particles[0].pos, before);
+        assert_eq!(app.world_time, 0.0);
     }
 }

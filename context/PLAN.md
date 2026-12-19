@@ -38,9 +38,9 @@ línea y la galería coincide con `shots/base`.
 
 ## Fase 3: corregir los tres fallos visuales
 
-- [ ] 3.1 Destello dorado al ganar
-- [ ] 3.2 Partículas independientes de los FPS
-- [ ] 3.3 La pausa congela los efectos
+- [x] 3.1 Destello dorado al ganar
+- [x] 3.2 Partículas independientes de los FPS
+- [x] 3.3 La pausa congela los efectos
 
 **Terminada cuando:** cada corrección tiene su test y en la galería solo cambia `paused.png`.
 

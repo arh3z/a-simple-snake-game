@@ -52,7 +52,7 @@ pub fn draw(app: &App) {
 
 fn draw_food(app: &App) {
     let c = cell_center(app.world.food().unwrap_or(Cell::new(0, 0)));
-    let pulse = 1.0 + 0.06 * (app.time * 6.0).sin();
+    let pulse = 1.0 + 0.06 * (app.world_time * 6.0).sin();
     let r = 9.5 * pulse;
     // soft glow
     draw_circle(c.x, c.y, r + 5.0, Color::new(0.95, 0.25, 0.29, 0.10));
