@@ -3,6 +3,12 @@
 Solo se añaden, la más reciente arriba. Si una deja de valer, no la borres: escribe otra que la
 sustituya. Formato: fecha, decisión, motivo y qué se descartó.
 
+### 2026-12-19 · Las partículas tienen su propio azar; los reinicios derivan la semilla
+
+Motivo: con un solo generador, un efecto visual cambiaba la manzana siguiente. Cada reinicio usa
+la semilla anterior con un paso lineal (`next_seed`), así la partida es reproducible desde el
+arranque. Se descartó reutilizar el generador del mundo: cambiaría las partidas al reiniciar.
+
 ### 2026-12-19 · El repositorio es público al llegar a la fase 5
 
 Hasta entonces es privado. Motivo: enseñarlo cuando ya tenga tests, estructura y enlace para jugar.

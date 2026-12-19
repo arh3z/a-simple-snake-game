@@ -267,7 +267,12 @@ name = "snake"
 version = "1.0.0"
 dependencies = [
  "macroquad",
+ "snake-core",
 ]
+
+[[package]]
+name = "snake-core"
+version = "0.1.0"
 
 [[package]]
 name = "ttf-parser"
