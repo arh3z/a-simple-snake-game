@@ -10,7 +10,7 @@ Una rama y un pull request por fase. Un commit por tarea. El detalle de cada tar
 - [x] 0.3 Tests de las reglas actuales
 - [x] 0.4 Partida de referencia con piloto automático
 - [x] 0.5 Capturas opacas y opción `--gallery`
-- [ ] 0.6 Quitar `--screenshot`, `--self-test` y el código de Windows
+- [x] 0.6 Quitar `--screenshot`, `--self-test` y el código de Windows
 - [ ] 0.7 Integración continua
 - [ ] 0.8 Documentación al día
 
