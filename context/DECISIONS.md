@@ -38,3 +38,9 @@ tests no necesitan ventana.
 ### 2026-12-19 · Se mantienen Rust y macroquad
 
 Motivo: con una serpiente y una manzana, Bevy, Godot o un ECS añaden más de lo que resuelven.
+
+### 2026-12-19 · Los reinicios usan `seeds.next_u32()`
+
+Sustituye al paso lineal de la fase 1. Motivo: lo pide `SPEC.md` y el generador ya está en `App`.
+Solo cambian las partidas posteriores a la primera; la partida de referencia no cambia.
+

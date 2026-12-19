@@ -28,11 +28,11 @@ línea y la galería coincide con `shots/base`.
 
 ## Fase 2: separar la presentación
 
-- [ ] 2.1 `view/` y `theme.rs`
-- [ ] 2.2 `app.rs`: pantallas y reloj
-- [ ] 2.3 `fx.rs`: partículas y destello activados por eventos
-- [ ] 2.4 `input.rs` y `gallery.rs`; `main.rs` queda en menos de 100 líneas
-- [ ] 2.5 Test de los textos del marcador
+- [x] 2.1 `view/` y `theme.rs`
+- [x] 2.2 `app.rs`: pantallas y reloj
+- [x] 2.3 `fx.rs`: partículas y destello activados por eventos
+- [x] 2.4 `input.rs` y `gallery.rs`; `main.rs` queda en menos de 100 líneas
+- [x] 2.5 Test de los textos del marcador
 
 **Terminada cuando:** la galería es idéntica a `shots/base` y en `view/` no aparece `&mut`.
 
