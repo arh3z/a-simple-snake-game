@@ -55,9 +55,9 @@ pub struct Sounds {
 impl Sounds {
     pub async fn load() -> Self {
         Sounds {
-            ate: load(ATE).await,
-            died: load(DIED).await,
-            won: load(WON).await,
+            ate: load("ate", ATE).await,
+            died: load("died", DIED).await,
+            won: load("won", WON).await,
             muted: false,
         }
     }
@@ -66,22 +66,26 @@ impl Sounds {
         if self.muted {
             return;
         }
-        let sound = match event {
-            Event::Ate { .. } => &self.ate,
-            Event::Died { .. } => &self.died,
-            Event::Won => &self.won,
+        let (name, sound) = match event {
+            Event::Ate { .. } => ("ate", &self.ate),
+            Event::Died { .. } => ("died", &self.died),
+            Event::Won => ("won", &self.won),
         };
+        macroquad::miniquad::info!("snake: play {name} (loaded: {})", sound.is_some());
         if let Some(sound) = sound {
             play_sound_once(sound);
         }
     }
 }
 
-async fn load(notes: &[(f32, f32)]) -> Option<Sound> {
+async fn load(name: &str, notes: &[(f32, f32)]) -> Option<Sound> {
     match load_sound_from_bytes(&wav(notes)).await {
-        Ok(sound) => Some(sound),
+        Ok(sound) => {
+            macroquad::miniquad::info!("snake: sound {name} loaded");
+            Some(sound)
+        }
         Err(e) => {
-            eprintln!("snake: sound unavailable: {e:?}");
+            macroquad::miniquad::error!("snake: sound {name} unavailable: {e:?}");
             None
         }
     }

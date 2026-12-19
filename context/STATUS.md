@@ -15,6 +15,11 @@
   - **Workflows sin probar.** Nunca se han ejecutado en GitHub. Las versiones `actions/checkout@v7`,
     `upload-pages-artifact@v5` y `deploy-pages@v5` vienen de la especificación y no se han
     verificado.
+  - **Web en Chrome (5.2):** el juego se ve entero a 900 × 600 y el récord sobrevive a recargar. El
+    sonido de comer se oye; el de choque no se oye en la web, aunque en escritorio sí. Un choque
+    genera el evento `Died` (test `a_crash_is_reported_to_the_sound` en la nube), así que el fallo
+    está en la web. El aviso de `glBindTexture` salió una vez y desapareció. Hay un diagnóstico
+    en `audio.rs`: `info!`/`error!` de miniquad, que llegan a la consola del navegador.
   - **Icono y consola sin probar en Windows.** El icono se ha visto como imagen de 64 px, no en la
     barra de tareas. `windows_subsystem` se comprueba con una compilación `--release`.
   - **Galería:** las cinco capturas cambian en los bordes de las letras, como indica 5.1. Hay que
