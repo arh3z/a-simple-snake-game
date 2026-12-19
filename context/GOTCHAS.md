@@ -24,3 +24,5 @@ Cosas que no son obvias y ya han costado tiempo. Formato: síntoma, causa y solu
 - **Los hashes de la galería pueden cambiar de una máquina a otra.** No se ha comprobado que Windows
   y Linux con Xvfb dibujen igual. Genera `shots/base` y `shots/new` en la misma máquina; si la base
   viene de otra, regénerala desde el commit con que empezó la fase.
+- **El hook de commit no corre si no es ejecutable en git.** Git avisa «hook was ignored». Comprueba
+  con `git ls-files -s .githooks/pre-commit`: debe mostrar `100755`.

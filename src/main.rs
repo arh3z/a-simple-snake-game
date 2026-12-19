@@ -228,8 +228,7 @@ fn text_center(text: &str, y: f32, size: f32, color: Color) {
 }
 
 impl Game {
-    fn new() -> Self {
-        let seed = (get_time() * 1_000_000.0) as u64 ^ 0x9E37_79B9_7F4A_7C15;
+    fn new(seed: u64) -> Self {
         let mut g = Game {
             state: State::Title,
             snake: VecDeque::from([(10, 10), (9, 10), (8, 10)]),
@@ -246,7 +245,7 @@ impl Game {
             particles: Vec::new(),
             flash: 0.0,
             hud: HudReport::default(),
-            rng: seed | 1,
+            rng: (seed ^ 0x9E37_79B9_7F4A_7C15) | 1,
         };
         g.spawn_food();
         g
@@ -954,7 +953,8 @@ fn write_text(path: &str, content: &str) {
 
 // ---------- Modes ----------
 async fn run_play() {
-    let mut game = Game::new();
+    let seed = (macroquad::miniquad::date::now() * 1000.0) as u64;
+    let mut game = Game::new(seed);
     loop {
         let dt = get_frame_time().min(0.05);
         let c = read_controls();
@@ -965,7 +965,7 @@ async fn run_play() {
 }
 
 async fn run_screenshot(path: &str) {
-    let mut game = Game::new();
+    let mut game = Game::new(42);
     let mut frame: u32 = 0;
     let mut styled = false;
     loop {
@@ -1010,7 +1010,7 @@ async fn run_self_test(path: &str) {
     }
 
     // Step 1 — move: start a game, steer right, then down, then left.
-    let mut g = Game::new();
+    let mut g = Game::new(42);
     g.update(
         FIXED_DT,
         &Controls {
@@ -1062,7 +1062,7 @@ async fn run_self_test(path: &str) {
     );
 
     // Step 2 — act: eat an apple placed two cells ahead of the head.
-    let mut g2 = Game::new();
+    let mut g2 = Game::new(42);
     g2.update(
         FIXED_DT,
         &Controls {
