@@ -14,9 +14,10 @@ cargo run
 - **P / Escape**: pause and resume
 - **R**: restart a run while playing, paused, or on the game-over and win screens
 - **Enter / Space**: play again after game over or win
+- **M**: mute or unmute the sound
 
 Eat the red apples to grow by one cell and score 10 points each. Every apple
-also makes the snake a little faster. Hit a wall or your own body and the game
+also makes the snake a little faster, and the best score is saved between runs. Hit a wall or your own body and the game
 ends. Fill all 400 cells to win. The full rules are in [MECHANICS.md](MECHANICS.md).
 
 ## `--gallery`

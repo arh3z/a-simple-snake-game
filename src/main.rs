@@ -6,14 +6,17 @@
 //!   cargo test                             run the tests
 
 mod app;
+mod audio;
 mod fx;
 mod gallery;
 mod input;
+mod record;
 mod view;
 
 use macroquad::prelude::*;
 
 use app::App;
+use audio::Sounds;
 use input::read_actions;
 use view::theme::{WIN_H, WIN_W};
 
@@ -50,10 +53,22 @@ fn window_conf() -> Conf {
 
 async fn play() {
     let seed = (macroquad::miniquad::date::now() * 1000.0) as u64;
-    let mut app = App::new(seed, 0);
+    let mut app = App::new(seed, record::load());
+    let mut sounds = Sounds::load().await;
     loop {
         let dt = get_frame_time().min(0.05);
-        app.update(dt, &read_actions());
+        let actions = read_actions();
+        if actions.mute {
+            sounds.muted = !sounds.muted;
+        }
+        let best = app.best;
+        app.update(dt, &actions);
+        if app.best != best {
+            record::save(app.best);
+        }
+        for &event in &app.events {
+            sounds.play(event);
+        }
         view::draw(&app);
         next_frame().await;
     }

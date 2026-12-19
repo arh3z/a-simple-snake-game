@@ -49,3 +49,17 @@ Solo cambian las partidas posteriores a la primera; la partida de referencia no 
 Motivo: a 30 y 144 FPS las partículas recorrían distinto, y la tarea 3.2 lo exige. Se separa
 `world_time` (se detiene en pausa) de `time` (sigue para el texto).
 
+### 2026-12-19 · El récord lo guarda `main.rs`, no `App`
+
+Motivo: `App` no hace entrada y salida de archivos, así que sus tests no escriben en el disco.
+
+### 2026-12-19 · Sonidos en un WAV de memoria, con el feature `audio` de macroquad
+
+Motivo: no hay archivos de sonido en el proyecto. `macroquad` 0.4 tiene la opción `audio`; no se
+añade ninguna dependencia.
+
+### 2026-12-19 · La pantalla de choque congela el tablero
+
+Motivo: 0,6 s dan tiempo a ver dónde se chocó la serpiente antes del panel. El tablero no avanza y
+`Enter` no hace nada, para no empezar una partida sin querer.
+

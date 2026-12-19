@@ -100,17 +100,18 @@ fn eating_grows_scores_and_spawns_food() {
 #[test]
 fn speed_curve_matches_spec() {
     let rules = Rules::default();
+    // Rounded to 4 decimals in SPEC.md, hence the tolerance.
     let cases: [(u32, f32); 6] = [
-        (0, 0.140),
-        (1, 0.1365),
-        (10, 0.105),
-        (21, 0.0665),
-        (22, 0.065),
-        (397, 0.065),
+        (0, 0.1400),
+        (22, 0.1188),
+        (50, 0.1002),
+        (100, 0.0815),
+        (200, 0.0687),
+        (397, 0.0652),
     ];
     for (apples, seconds) in cases {
         assert!(
-            (rules.interval(apples) - seconds).abs() < 1e-5,
+            (rules.interval(apples) - seconds).abs() < 1e-4,
             "{apples} apples: {} != {seconds}",
             rules.interval(apples)
         );
@@ -122,5 +123,5 @@ fn step_interval_follows_eaten_apples() {
     let mut w = run(&[(10, 10), (9, 10), (8, 10)], Dir::Right, (11, 10));
     assert!((w.step_interval() - 0.140).abs() < 1e-6);
     w.step();
-    assert!((w.step_interval() - 0.1365).abs() < 1e-5);
+    assert!((w.step_interval() - 0.138_875).abs() < 1e-5);
 }

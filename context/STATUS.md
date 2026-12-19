@@ -2,13 +2,17 @@
 
 ## Ahora
 
-- **Fase:** 3, corregir los fallos visuales. Tareas 3.1 a 3.3 hechas en `phase-3`, sin subir.
-- **Rama:** `phase-3`, creada desde `main` (634a31a).
-- **Siguiente tarea:** 4.1 (fase 4, después de que Rares suba y mezcle la fase 3).
+- **Fase:** 4, sensación de juego. Tareas 4.1 a 4.6 hechas en `phase-4`, sin subir.
+- **Rama:** `phase-4`, creada desde `main` (0ed892b).
+- **Siguiente tarea:** 4.7, que hace Rares jugando: revisar la curva y los sonidos.
 - **Bloqueos:**
   - Comprobar en Windows `cargo fmt`, `clippy`, `cargo test --workspace` y la galería contra la
-    base regenerada desde `634a31a`. Aquí se comprobó en Linux.
-  - Solo `paused.png` cambia. La manzana ya no pulsa en pausa, como pide la tarea 3.3.
+    base regenerada desde `0ed892b`. Aquí se comprobó en Linux.
+  - Hay que escuchar los tres sonidos. En Linux no se pueden oír.
+  - El código de web (`record.rs` con `cfg(wasm32)`) no se ha compilado: la nube no tiene el
+    target `wasm32-unknown-unknown`. Se comprueba en la fase 5.
+  - Cambio de número pedido por la fase: la curva nueva reemplaza a la de la fase 0. Los tests de
+    la curva se han actualizado a los valores de `SPEC.md`, no se han debilitado.
 
 ## Situación del proyecto
 
@@ -28,6 +32,21 @@ Hecho: tareas y commits.
 Comprobado: qué se ejecutó y con qué resultado.
 Pendiente: lo que queda a medias, dudas para Rares.
 ```
+
+### 2026-12-19 · Claude Haiku 5.5 · fase 4
+
+Hecho: tareas 4.1 a 4.6 en `phase-4`, en un solo commit. La serpiente se desliza entre casillas
+(`App::alpha`). Tras un choque o una victoria hay 0,6 s de `Screen::Ending`. Sonidos hechos en
+código en `audio.rs`; `M` silencia. `record.rs` guarda el récord en `best.txt`, y `main.rs` lo
+guarda cada vez que mejora. La curva nueva está en `Rules`, con `interval_decay`.
+Comprobado: `cargo fmt --all --check` sin diferencias; `cargo clippy --workspace --all-targets -- -D
+warnings` sin avisos; `cargo test --workspace` pasa (10 en `main`, 8 reglas, partida de referencia).
+Tests nuevos: choque y pantalla final, `Enter` ignorado durante el choque, `alpha`, WAV, lectura de
+récord dañado. Los tests de la curva usan los valores de la tabla de `SPEC.md`. La galería se
+regeneró en Linux y `shots/base` se renovó.
+Pendiente: no comprobado: los sonidos (en Linux no hay salida de audio), la compilación para
+`wasm32`, y la galería en Windows. Mirar las cinco capturas a mano: la serpiente se ve
+desplazada en `playing.png` porque está en medio del movimiento, y todas tienen el texto `M SOUND`.
 
 ### 2026-12-19 · Claude Haiku 5.5 · fase 3
 

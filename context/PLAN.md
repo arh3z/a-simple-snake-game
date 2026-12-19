@@ -46,12 +46,12 @@ línea y la galería coincide con `shots/base`.
 
 ## Fase 4: sensación de juego
 
-- [ ] 4.1 Movimiento suave
-- [ ] 4.2 Pausa de 0,6 s antes del panel final
-- [ ] 4.3 Sonido y tecla `M`
-- [ ] 4.4 Récord guardado
-- [ ] 4.5 Nueva curva de velocidad
-- [ ] 4.6 Documentación al día
+- [x] 4.1 Movimiento suave
+- [x] 4.2 Pausa de 0,6 s antes del panel final
+- [x] 4.3 Sonido y tecla `M`
+- [x] 4.4 Récord guardado
+- [x] 4.5 Nueva curva de velocidad
+- [x] 4.6 Documentación al día
 - [ ] 4.7 Rares juega y da el visto bueno a la curva y los sonidos
 
 **Terminada cuando:** el récord sobrevive a cerrar y abrir, y la tarea 4.7 está hecha.
