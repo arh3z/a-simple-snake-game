@@ -58,11 +58,11 @@ línea y la galería coincide con `shots/base`.
 
 ## Fase 5: publicar
 
-- [ ] 5.1 Escalar el juego a la ventana
+- [x] 5.1 Escalar el juego a la ventana
 - [ ] 5.2 Página web
 - [ ] 5.3 Publicación automática: web y ejecutable
 - [ ] 5.4 Icono y ejecutable sin consola
-- [ ] 5.5 README en inglés
+- [x] 5.5 README en inglés
 - [ ] 5.6 Rares publica el repositorio y la versión 1.0.0
 
 **Terminada cuando:** otra persona abre el enlace y juega, o descarga el `.exe`, sin instalar Rust.

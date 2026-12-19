@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snake</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;background:#0b0e12}
+body{display:grid;place-items:center}
+canvas{height:min(760px,100vh);aspect-ratio:660/760;outline:none}
+</style>
+</head>
+<body>
+<canvas id="glcanvas" tabindex="1"></canvas>
+<script>var register_plugin;</script>
+<script src="mq_js_bundle.js"></script>
+<script>
+miniquad_add_plugin({
+  name: "snake_record", version: "1.0.0",
+  register_plugin: (importObject) => {
+    importObject.env.snake_best_load = () => {
+      try { return Number(localStorage.getItem("snake.best")) || 0; } catch { return 0; }
+    };
+    importObject.env.snake_best_save = (best) => {
+      try { localStorage.setItem("snake.best", String(best)); } catch {}
+    };
+  },
+});
+load("snake.wasm");
+</script>
+</body>
+</html>

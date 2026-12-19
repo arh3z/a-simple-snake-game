@@ -63,3 +63,13 @@ añade ninguna dependencia.
 Motivo: 0,6 s dan tiempo a ver dónde se chocó la serpiente antes del panel. El tablero no avanza y
 `Enter` no hace nada, para no empezar una partida sin querer.
 
+### 2026-12-19 · El icono se dibuja en código
+
+Motivo: el juego no tiene archivos de imagen. Un icono de 16, 32 y 64 px se genera con las mismas
+reglas que el resto de los gráficos.
+
+### 2026-12-19 · La vista fija una cámara en píxeles lógicos
+
+Motivo: la ventana web se escala con CSS, y el juego tiene que dibujarse igual a cualquier tamaño.
+Los textos usan `camera_font_scale` para no perder nitidez.
+
