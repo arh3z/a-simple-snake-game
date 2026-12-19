@@ -1,0 +1,68 @@
+# Plan
+
+Una rama y un pull request por fase. Un commit por tarea. El detalle de cada tarea está en
+`SPEC.md`, con el mismo número.
+
+## Fase 0: red de seguridad
+
+- [ ] 0.1 Formato y avisos de clippy
+- [ ] 0.2 Semilla desde fuera: `Game::new(seed)`
+- [ ] 0.3 Tests de las reglas actuales
+- [ ] 0.4 Partida de referencia con piloto automático
+- [ ] 0.5 Capturas opacas y opción `--gallery`
+- [ ] 0.6 Quitar `--screenshot`, `--self-test` y el código de Windows
+- [ ] 0.7 Integración continua
+- [ ] 0.8 Documentación al día
+
+**Terminada cuando:** `cargo test` pasa sin abrir ventana y falla si se quitan las paredes o el
+choque con el cuerpo. La galería es idéntica antes y después de la tarea 0.6.
+
+## Fase 1: extraer el núcleo
+
+- [ ] 1.1 Crear `core/` con `Cell`, `Dir`, `Rules` y `Rng`
+- [ ] 1.2 `World` con sus tests
+- [ ] 1.3 `Game` usa `World`; las partículas tienen su propio azar
+
+**Terminada cuando:** pasan los tests de `core/`, `cargo tree -p snake-core` muestra una sola
+línea y la galería coincide con `shots/base`.
+
+## Fase 2: separar la presentación
+
+- [ ] 2.1 `view/` y `theme.rs`
+- [ ] 2.2 `app.rs`: pantallas y reloj
+- [ ] 2.3 `fx.rs`: partículas y destello activados por eventos
+- [ ] 2.4 `input.rs` y `gallery.rs`; `main.rs` queda en menos de 100 líneas
+- [ ] 2.5 Test de los textos del marcador
+
+**Terminada cuando:** la galería es idéntica a `shots/base` y en `view/` no aparece `&mut`.
+
+## Fase 3: corregir los tres fallos visuales
+
+- [ ] 3.1 Destello dorado al ganar
+- [ ] 3.2 Partículas independientes de los FPS
+- [ ] 3.3 La pausa congela los efectos
+
+**Terminada cuando:** cada corrección tiene su test y en la galería solo cambia `paused.png`.
+
+## Fase 4: sensación de juego
+
+- [ ] 4.1 Movimiento suave
+- [ ] 4.2 Pausa de 0,6 s antes del panel final
+- [ ] 4.3 Sonido y tecla `M`
+- [ ] 4.4 Récord guardado
+- [ ] 4.5 Nueva curva de velocidad
+- [ ] 4.6 Documentación al día
+- [ ] 4.7 Rares juega y da el visto bueno a la curva y los sonidos
+
+**Terminada cuando:** el récord sobrevive a cerrar y abrir, y la tarea 4.7 está hecha.
+
+## Fase 5: publicar
+
+- [ ] 5.1 Escalar el juego a la ventana
+- [ ] 5.2 Página web
+- [ ] 5.3 Publicación automática: web y ejecutable
+- [ ] 5.4 Icono y ejecutable sin consola
+- [ ] 5.5 README en inglés
+- [ ] 5.6 Rares publica el repositorio y la versión 1.0.0
+
+**Terminada cuando:** otra persona abre el enlace y juega, o descarga el `.exe`, sin instalar Rust.

@@ -1,0 +1,34 @@
+# Decisiones
+
+Solo se añaden, la más reciente arriba. Si una deja de valer, no la borres: escribe otra que la
+sustituya. Formato: fecha, decisión, motivo y qué se descartó.
+
+### 2026-12-19 · El repositorio es público al llegar a la fase 5
+
+Hasta entonces es privado. Motivo: enseñarlo cuando ya tenga tests, estructura y enlace para jugar.
+
+### 2026-12-19 · Se quitan `--screenshot`, `--self-test` y `mechanics.json`
+
+Motivo: solo servían a la herramienta con la que se generó la primera versión. Los tests y
+`--gallery` cubren lo mismo y mejor. El self-test además aprobaba con las reglas rotas.
+
+### 2026-12-19 · Versión web en GitHub Pages, solo con teclado
+
+Motivo: un enlace jugable vale más que una descarga. Se descartan los controles táctiles.
+
+### 2026-12-19 · La velocidad sigue una curva en lugar de una recta con tope
+
+Motivo: ahora llega al máximo en la manzana 22 de 397 y la dificultad se acaba ahí.
+
+### 2026-12-19 · Sonidos generados en código
+
+Motivo: el juego no usa archivos de imagen ni de fuente, y así tampoco de sonido.
+
+### 2026-12-19 · Dos crates, no uno
+
+`snake-core` no depende de nada. Motivo: el compilador impide mezclar reglas con dibujo, y los
+tests no necesitan ventana.
+
+### 2026-12-19 · Se mantienen Rust y macroquad
+
+Motivo: con una serpiente y una manzana, Bevy, Godot o un ECS añaden más de lo que resuelven.

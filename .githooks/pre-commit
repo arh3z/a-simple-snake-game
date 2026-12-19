@@ -1,0 +1,11 @@
+#!/bin/sh
+# Code and context travel together: reject code commits that leave context/ untouched.
+files=$(git diff --cached --name-only)
+code=$(printf '%s\n' "$files" | grep -E '^(src|core|web|\.github)/|^Cargo\.toml$')
+context=$(printf '%s\n' "$files" | grep '^context/')
+
+if [ -n "$code" ] && [ -z "$context" ]; then
+  echo "Commit rejected: code changed but context/ did not."
+  echo "Update context/PLAN.md and context/STATUS.md, stage them and commit again."
+  exit 1
+fi
