@@ -77,7 +77,7 @@ pub fn game_over(app: &App) {
     );
     text_center(&format!("BEST  {}", app.best), py + 198.0, 20.0, C_ACCENT);
     let c = blink_color(app, C_TEXT);
-    text_center("PRESS ENTER TO PLAY AGAIN", py + 252.0, 19.0, c);
+    text_center("PRESS ANY KEY TO PLAY AGAIN", py + 252.0, 19.0, c);
 }
 
 pub fn won(app: &App) {

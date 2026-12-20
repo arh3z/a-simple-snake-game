@@ -15,6 +15,7 @@ Every visual and every sound is drawn or generated in code; the game ships no im
 | Start | Enter, Space, or an arrow key on the title screen |
 | Pause / resume | P or Escape |
 | Restart | R |
+| Play again after game over | Any key except M |
 | Mute / unmute | M |
 
 The full rules are in [MECHANICS.md](MECHANICS.md).
