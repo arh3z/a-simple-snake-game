@@ -12,6 +12,7 @@ mod audio;
 mod fx;
 mod gallery;
 mod icon;
+mod icon_art;
 mod input;
 mod record;
 mod view;

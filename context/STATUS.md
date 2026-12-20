@@ -2,10 +2,9 @@
 
 ## Ahora
 
-- **Fase:** 6, icono de `snake.exe` en el Explorador. Plan propuesto el 2026-12-20; Rares lo aprueba al
-  fusionar el pull request de la rama `plan`.
-- **Rama:** `main` tras ese merge; `/forge-phase` crea `phase-6`.
-- **Siguiente tarea:** 6.1
+- **Fase:** 6, icono de `snake.exe` en el Explorador. Plan fusionado (PR #8).
+- **Rama:** `phase-6`.
+- **Siguiente tarea:** 6.2
 - **Bloqueos:** ninguno. Las tareas 4.7 y 5.4 de Rares no bloquean la fase 6.
 - **Línea de partida:** `bash .forge/check.sh` en la rama `plan`: `TODO OK`.
 - **Pendiente de Rares:**
