@@ -13,6 +13,8 @@ pub struct Actions {
     pub pause: bool,
     pub restart: bool,
     pub mute: bool,
+    /// Any key except mute, which only toggles the sound.
+    pub any_key: bool,
 }
 
 pub fn read_actions() -> Actions {
@@ -27,6 +29,7 @@ pub fn read_actions() -> Actions {
         pause: is_key_pressed(KeyCode::P) || is_key_pressed(KeyCode::Escape),
         restart: is_key_pressed(KeyCode::R),
         mute: is_key_pressed(KeyCode::M),
+        any_key: get_keys_pressed().iter().any(|&k| k != KeyCode::M),
     }
 }
 

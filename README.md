@@ -15,6 +15,7 @@ Every visual and every sound is drawn or generated in code; the game ships no im
 | Start | Enter, Space, or an arrow key on the title screen |
 | Pause / resume | P or Escape |
 | Restart | R |
+| Play again after game over | Any key except M |
 | Mute / unmute | M |
 
 The full rules are in [MECHANICS.md](MECHANICS.md).
@@ -34,7 +35,8 @@ flowchart LR
 - **Two crates, not one.** `snake-core` has no dependencies. The compiler enforces that the
   rules never touch the screen, and their tests run in milliseconds without opening a window.
 - **Everything is procedural.** The art, the icon and the three sounds are generated in code.
-  There are no assets to load, which keeps the web build small and the repository tiny.
+  `build.rs` draws the same icon into `snake.exe`, so Explorer shows it too. There are no assets to
+  load, which keeps the web build small and the repository tiny.
 - **Screenshots as regression tests.** `cargo run -- --gallery <folder>` writes one PNG per
   screen. Identical hashes between two versions mean nothing visible changed.
 

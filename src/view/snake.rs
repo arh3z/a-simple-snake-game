@@ -5,6 +5,22 @@ use macroquad::prelude::*;
 use super::theme::*;
 use crate::app::App;
 
+/// The tongue flicks once in each slot of this many seconds, at a different moment every time.
+const TONGUE_SLOT: f32 = 0.7;
+/// How long one flick stays out, in seconds.
+const TONGUE_OUT: f32 = 0.1;
+
+/// Whether the tongue is out at time `t`. It depends only on `t`, so screenshots repeat.
+fn tongue_out(t: f32) -> bool {
+    let slot = (t / TONGUE_SLOT) as u32;
+    let mut mixed = slot.wrapping_add(1).wrapping_mul(0x9E37_79B9);
+    mixed = (mixed ^ (mixed >> 16)).wrapping_mul(0x85EB_CA6B);
+    mixed ^= mixed >> 13;
+    let start = (mixed % 1000) as f32 / 1000.0 * (TONGUE_SLOT - TONGUE_OUT);
+    let into_slot = t - slot as f32 * TONGUE_SLOT;
+    (start..start + TONGUE_OUT).contains(&into_slot)
+}
+
 /// One point of the body: where it is, and how far down the body it sits (0 = head, 1 = tail).
 type Node = (Vec2, f32);
 
@@ -86,7 +102,7 @@ pub fn draw(app: &App) {
         draw_circle(e.x - 0.8, e.y - 0.9, 1.0, Color::new(1.0, 1.0, 1.0, 0.9));
     }
     // little forked tongue flicking now and then
-    if (app.world_time * 2.2).fract() < 0.22 {
+    if tongue_out(app.world_time) {
         let tip = h + d * 15.0;
         let fork = h + d * 20.0;
         let tc = Color::new(1.0, 0.45, 0.55, 0.95);
@@ -106,6 +122,30 @@ pub fn draw(app: &App) {
             fork.y - perp.y * 3.2,
             2.0,
             tc,
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tongue_flicks_at_uneven_but_bounded_intervals() {
+        // One minute, sampled every millisecond.
+        let out: Vec<bool> = (0..60_000)
+            .map(|ms| tongue_out(ms as f32 / 1000.0))
+            .collect();
+        let starts: Vec<usize> = (1..out.len()).filter(|&i| out[i] && !out[i - 1]).collect();
+        let gaps: Vec<usize> = starts.windows(2).map(|w| w[1] - w[0]).collect();
+        let shortest = gaps.iter().copied().min().unwrap_or(0);
+        let longest = gaps.iter().copied().max().unwrap_or(0);
+        assert!(longest - shortest > 600, "gaps {shortest}..{longest} ms");
+        assert!(longest <= 1_400, "longest gap {longest} ms");
+        assert!(
+            (70..=100).contains(&starts.len()),
+            "{} flicks",
+            starts.len()
         );
     }
 }

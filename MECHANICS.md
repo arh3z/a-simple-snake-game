@@ -54,7 +54,7 @@
 2. **Playing:** steer, eat apples, avoid collisions.
 3. **Paused:** P or Escape toggles pause. R restarts from the pause.
 4. **Crash or win:** the board stays for 0.6 s, then the game-over or won panel.
-5. **Game over or won:** Enter, Space or R starts a new run.
+5. **Game over:** any key except M starts a new run. **Won:** Enter, Space or R does.
 
 ## Controls
 
@@ -65,5 +65,6 @@
 | Pause / resume | P or Escape |
 | Restart | R |
 | Mute or unmute sound | M |
-| Play again after game over or win | Enter, Space or R |
+| Play again after game over | Any key except M |
+| Play again after a win | Enter, Space or R |
 | Quit | Close the window |

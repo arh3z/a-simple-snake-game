@@ -133,7 +133,12 @@ impl App {
                     };
                 }
             }
-            Screen::GameOver | Screen::Won => {
+            Screen::GameOver => {
+                if actions.any_key || actions.start || actions.restart {
+                    self.start_run();
+                }
+            }
+            Screen::Won => {
                 if actions.start || actions.restart {
                     self.start_run();
                 }
@@ -248,5 +253,35 @@ mod tests {
         assert_eq!(app.alpha(), 0.0);
         app.screen = Screen::Title;
         assert_eq!(app.alpha(), 1.0);
+    }
+
+    #[test]
+    fn any_key_restarts_after_dying_but_not_during_the_ending() {
+        let any_key = Actions {
+            any_key: true,
+            ..Default::default()
+        };
+        let mut app = about_to_crash();
+        app.update(0.0, &Actions::default());
+        app.update(0.1, &any_key);
+        assert!(matches!(app.screen, Screen::Ending { .. }));
+        app.update(1.0, &Actions::default());
+        assert_eq!(app.screen, Screen::GameOver);
+        app.update(0.1, &any_key);
+        assert_eq!(app.screen, Screen::Playing);
+    }
+
+    #[test]
+    fn a_win_needs_enter_or_r() {
+        let world = World::new(Rules::default(), 1);
+        let mut app = App::scene(world, Screen::Won, 0);
+        app.update(
+            0.1,
+            &Actions {
+                any_key: true,
+                ..Default::default()
+            },
+        );
+        assert_eq!(app.screen, Screen::Won);
     }
 }

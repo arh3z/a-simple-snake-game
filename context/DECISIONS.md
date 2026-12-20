@@ -3,6 +3,18 @@
 Solo se añaden, la más reciente arriba. Si una deja de valer, no la borres: escribe otra que la
 sustituya. Formato: fecha, decisión, motivo y qué se descartó.
 
+### 2026-12-20 · La lengua sale en momentos irregulares
+
+Lo pide Rares. Una salida de 0,1 s en cada tramo de 0,7 s, en un momento que sale de mezclar el
+número del tramo. Depende solo de `world_time`, así que las capturas siguen siendo repetibles y la
+vista no guarda estado. Se descartó usar `Rng`: habría que darle estado a la vista.
+
+### 2026-12-20 · Tras morir, cualquier tecla reinicia
+
+Lo pide Rares. `M` queda fuera para poder silenciar sin empezar otra partida. Solo en `GameOver`: al
+ganar siguen siendo `Enter`, espacio o `R`, y durante los 0,6 s del choque no cambia nada. Sin clics
+de ratón: el juego se maneja con teclado.
+
 ### 2026-12-20 · El icono del ejecutable se genera en `build.rs` con `winresource`
 
 Rares autoriza `winresource` como dependencia de compilación solo en Windows. Motivo: el Explorador
