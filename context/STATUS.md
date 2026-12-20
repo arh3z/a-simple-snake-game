@@ -2,11 +2,11 @@
 
 ## Ahora
 
-- **Fase:** 6, icono de `snake.exe` en el Explorador. Plan fusionado (PR #8).
+- **Fase:** 6, icono de `snake.exe` en el Explorador. Tareas 6.1 a 6.5 hechas; falta 6.6 de Rares.
 - **Rama:** `phase-6`.
-- **Siguiente tarea:** 6.4
+- **Siguiente tarea:** ninguna de Claude; 6.6 la hace Rares tras el merge y `/forge-review v1.1.0`.
 - **Bloqueos:** ninguno. Las tareas 4.7 y 5.4 de Rares no bloquean la fase 6.
-- **Línea de partida:** `bash .forge/check.sh` en la rama `plan`: `TODO OK`.
+- **Línea de partida:** `bash .forge/check.sh` en `main` (fase 6 empezada): `TODO OK`.
 - **Pendiente de Rares:**
   - **4.7:** dar el visto bueno a la curva de velocidad. Los sonidos ya se oyeron en Chrome.
   - **5.4:** ver el icono en la barra de tareas. Se puede mirar con el `snake.exe` de la v1.1.0 (6.6).
@@ -17,7 +17,7 @@
 El núcleo está en `core/` (`snake-core`, sin dependencias): `World`, `Rules`, `Rng`, `Cell` y `Dir`.
 `src/app.rs` es el único que avanza el mundo; `src/view/` solo dibuja y no recibe `&mut`; `src/fx.rs`
 reacciona a eventos; `src/input.rs` lee teclas; `src/gallery.rs` escribe las capturas; `src/audio.rs` genera los sonidos,
-`src/record.rs` guarda el récord y `src/icon.rs` dibuja el icono. `src/main.rs`
+`src/record.rs` guarda el récord y `src/icon.rs` pone el icono de la ventana, `src/icon_art.rs` dibuja el icono sin macroquad, y `build.rs` con `build/ico.rs` mete el icono en `snake.exe` (solo en Windows). `src/main.rs`
 tiene menos de 100 líneas. Los tests de reglas y la partida de referencia están en `core/tests/`. La
 versión web está en `web/` y se publica en GitHub Pages con cada push a `main`; las etiquetas `v*`
 publican `snake.exe`.
