@@ -76,8 +76,9 @@ línea y la galería coincide con `shots/base`.
 - [x] 6.3 `build.rs` mete el icono en `snake.exe`
 - [x] 6.4 Comprobar Windows (MSVC) en la integración continua
 - [x] 6.5 Versión 1.1.0 y documentación
-- [ ] 6.6 [Rares] Ver el icono en el Explorador con el `snake.exe` de la v1.1.0
+- [x] 6.6 [Rares] Ver el icono en el Explorador (confirmado por Rares el 2026-12-20, antes de publicar
+  la v1.1.0)
 
 **Terminada cuando:** `exe_contains_every_size` pasa en este PC (windows-gnu) y en el trabajo
 `windows` de GitHub Actions (MSVC), las cinco capturas son iguales y no hay archivos de imagen nuevos
-en el repositorio. La 6.6 va después del merge y de publicar la v1.1.0, y no bloquea el pull request.
+en el repositorio. Rares confirmó la 6.6 antes del merge.

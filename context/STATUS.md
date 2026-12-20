@@ -2,14 +2,14 @@
 
 ## Ahora
 
-- **Fase:** 6, icono de `snake.exe` en el Explorador. Tareas 6.1 a 6.5 hechas; falta 6.6 de Rares.
+- **Fase:** 6, icono de `snake.exe` en el Explorador. Terminada: 6.1 a 6.6 (Rares confirmó la 6.6).
 - **Rama:** `phase-6`.
-- **Siguiente tarea:** ninguna de Claude; 6.6 la hace Rares tras el merge y `/forge-review v1.1.0`.
+- **Siguiente tarea:** ninguna del plan. Tras el merge, `/forge-review v1.1.0` publica la versión.
 - **Bloqueos:** ninguno. Las tareas 4.7 y 5.4 de Rares no bloquean la fase 6.
 - **Línea de partida:** `bash .forge/check.sh` en `main` (fase 6 empezada): `TODO OK`.
 - **Pendiente de Rares:**
   - **4.7:** dar el visto bueno a la curva de velocidad. Los sonidos ya se oyeron en Chrome.
-  - **5.4:** ver el icono en la barra de tareas. Se puede mirar con el `snake.exe` de la v1.1.0 (6.6).
+  - **5.4:** ver el icono en la barra de tareas. Se puede mirar con el `snake.exe` de la v1.1.0.
   - **GIF del README:** sigue el hueco `docs/play.gif`.
 
 ## Situación del proyecto
@@ -41,7 +41,7 @@ Comprobado: `bash .forge/check.sh` en verde tras cada tarea; `bash .forge/shots.
 cinco capturas IGUAL en cada tarea; test `exe_contains_every_size` falla al quitar `embed_icon()` y
 pasa al restaurarlo; release y wasm32 compilan. CI de `phase-6` en el commit final (run 50646725063): `test` y `windows`
 en verde, el segundo con MSVC.
-Pendiente: 6.6 de Rares tras el merge y `/forge-review v1.1.0`. Fuera de la fase: `sync.sh` da código 4
+Rares confirmó después la 6.6. Pendiente: publicar con `/forge-review v1.1.0` tras el merge. Fuera de la fase: `sync.sh` da código 4
 por `phase-0-cloud` y `phase-1-cloud`, ramas locales ya contenidas en `main` y sin PR; no se han borrado.
 
 ### 2026-12-20 · Claude Opus 5.5 · plan de la fase 6
