@@ -39,7 +39,7 @@ Hecho: tareas 6.1 a 6.5 en `phase-6`, un commit por tarea: `icon_art.rs`, `build
 el trabajo de Windows en `ci.yml`, versión 1.1.0 y README.
 Comprobado: `bash .forge/check.sh` en verde tras cada tarea; `bash .forge/shots.sh HEAD --same` con las
 cinco capturas IGUAL en cada tarea; test `exe_contains_every_size` falla al quitar `embed_icon()` y
-pasa al restaurarlo; release y wasm32 compilan. CI de `phase-6` (run 50646580742): `test` y `windows`
+pasa al restaurarlo; release y wasm32 compilan. CI de `phase-6` en el commit final (run 50646725063): `test` y `windows`
 en verde, el segundo con MSVC.
 Pendiente: 6.6 de Rares tras el merge y `/forge-review v1.1.0`. Fuera de la fase: `sync.sh` da código 4
 por `phase-0-cloud` y `phase-1-cloud`, ramas locales ya contenidas en `main` y sin PR; no se han borrado.
