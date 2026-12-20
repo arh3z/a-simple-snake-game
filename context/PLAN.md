@@ -85,3 +85,4 @@ en el repositorio. Rares confirmó la 6.6 antes del merge.
 
 - [x] C1 Aplicar las mejoras menores del auditor de la fase 6
 - [x] C2 Reiniciar con cualquier tecla tras morir
+- [x] C3 Lengua a intervalos irregulares

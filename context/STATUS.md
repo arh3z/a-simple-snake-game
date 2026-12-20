@@ -4,7 +4,7 @@
 
 - **Fase:** 6, icono de `snake.exe` en el Explorador. Terminada: 6.1 a 6.6 (Rares confirmó la 6.6).
 - **Rama:** `phase-6`.
-- **Siguiente tarea:** ninguna del plan. Tras el merge, `/forge-review v1.1.0` publica la versión.
+- **Siguiente tarea:** ninguna. C1 a C3 añadidas al PR #9; tras el merge, `/forge-review v1.1.0`.
 - **Bloqueos:** ninguno.
 - **Línea de partida:** `bash .forge/check.sh` en `main` (fase 6 empezada): `TODO OK`.
 - **Pendiente de Rares:** el GIF del README (`docs/play.gif`). 4.7, 5.4 y 6.6 confirmadas.
@@ -30,6 +30,13 @@ Hecho: tareas y commits.
 Comprobado: qué se ejecutó y con qué resultado.
 Pendiente: lo que queda a medias, dudas para Rares.
 ```
+
+### 2026-12-20 · Claude Sonnet 5.5 · cambios C1 a C3
+
+Hecho: mejoras menores del auditor, reinicio con cualquier tecla tras morir y lengua irregular, en
+`phase-6` (PR #9). Rares confirmó 4.7 y 5.4.
+Comprobado: `bash .forge/check.sh` en verde; tests nuevos vistos fallar antes de implementar.
+Pendiente: que Rares pruebe en el juego el reinicio y la lengua.
 
 ### 2026-12-20 · Claude Haiku 5.5 · fase 6
 
@@ -67,19 +74,3 @@ en los bordes de las letras, y se renovó `shots/base`. El icono de 64 px se vio
 de los workflows es válido.
 Pendiente: compilar para `wasm32` y probar la web en Chrome (5.2); ejecutar los dos workflows en
 GitHub (5.3); el icono y la consola en Windows (5.4); la licencia del proyecto.
-
-### 2026-12-19 · Claude Haiku 5.5 · fase 4
-
-Hecho: tareas 4.1 a 4.6 en `phase-4`, en un solo commit. La serpiente se desliza entre casillas
-(`App::alpha`). Tras un choque o una victoria hay 0,6 s de `Screen::Ending`. Sonidos hechos en
-código en `audio.rs`; `M` silencia. `record.rs` guarda el récord en `best.txt`, y `main.rs` lo
-guarda cada vez que mejora. La curva nueva está en `Rules`, con `interval_decay`.
-Comprobado: `cargo fmt --all --check` sin diferencias; `cargo clippy --workspace --all-targets -- -D
-warnings` sin avisos; `cargo test --workspace` pasa (10 en `main`, 8 reglas, partida de referencia).
-Tests nuevos: choque y pantalla final, `Enter` ignorado durante el choque, `alpha`, WAV, lectura de
-récord dañado. Los tests de la curva usan los valores de la tabla de `SPEC.md`. La galería se
-regeneró en Linux y `shots/base` se renovó.
-Pendiente: no comprobado: los sonidos (en Linux no hay salida de audio), la compilación para
-`wasm32`, y la galería en Windows. Mirar las cinco capturas a mano: la serpiente se ve
-desplazada en `playing.png` porque está en medio del movimiento, y todas tienen el texto `M SOUND`.
-
