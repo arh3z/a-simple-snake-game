@@ -7,6 +7,7 @@ const DIB_HEADER: u32 = 40;
 /// An `.ico` file with one 32-bit image per `(size, rgba)`. The pixels are RGBA, row by row from
 /// the top; `size` is the side in pixels, from 1 to 256.
 pub fn encode(images: &[(usize, Vec<u8>)]) -> Vec<u8> {
+    debug_assert!(images.iter().all(|(size, _)| (1..=256).contains(size)));
     let mut out = Vec::new();
     push_u16(&mut out, 0); // reserved
     push_u16(&mut out, 1); // type: icon

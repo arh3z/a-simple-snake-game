@@ -33,8 +33,9 @@ flowchart LR
 
 - **Two crates, not one.** `snake-core` has no dependencies. The compiler enforces that the
   rules never touch the screen, and their tests run in milliseconds without opening a window.
-- **Everything is procedural.** The art, the icon and the three sounds are generated in code. `build.rs` draws the same icon into `snake.exe`, so Explorer shows it too.
-  There are no assets to load, which keeps the web build small and the repository tiny.
+- **Everything is procedural.** The art, the icon and the three sounds are generated in code.
+  `build.rs` draws the same icon into `snake.exe`, so Explorer shows it too. There are no assets to
+  load, which keeps the web build small and the repository tiny.
 - **Screenshots as regression tests.** `cargo run -- --gallery <folder>` writes one PNG per
   screen. Identical hashes between two versions mean nothing visible changed.
 
