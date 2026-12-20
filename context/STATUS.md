@@ -33,6 +33,17 @@ Comprobado: qué se ejecutó y con qué resultado.
 Pendiente: lo que queda a medias, dudas para Rares.
 ```
 
+### 2026-12-20 · Claude Haiku 5.5 · fase 6
+
+Hecho: tareas 6.1 a 6.5 en `phase-6`, un commit por tarea: `icon_art.rs`, `build/ico.rs`, `build.rs`,
+el trabajo de Windows en `ci.yml`, versión 1.1.0 y README.
+Comprobado: `bash .forge/check.sh` en verde tras cada tarea; `bash .forge/shots.sh HEAD --same` con las
+cinco capturas IGUAL en cada tarea; test `exe_contains_every_size` falla al quitar `embed_icon()` y
+pasa al restaurarlo; release y wasm32 compilan. CI de `phase-6` (run 50646580742): `test` y `windows`
+en verde, el segundo con MSVC.
+Pendiente: 6.6 de Rares tras el merge y `/forge-review v1.1.0`. Fuera de la fase: `sync.sh` da código 4
+por `phase-0-cloud` y `phase-1-cloud`, ramas locales ya contenidas en `main` y sin PR; no se han borrado.
+
 ### 2026-12-20 · Claude Opus 5.5 · plan de la fase 6
 
 Hecho: `.forge/`, `.claude/settings.json`, hook, `AGENTS.md` y la fase 6 en `PLAN.md` y `SPEC.md`. Sin
@@ -74,12 +85,3 @@ Pendiente: no comprobado: los sonidos (en Linux no hay salida de audio), la comp
 `wasm32`, y la galería en Windows. Mirar las cinco capturas a mano: la serpiente se ve
 desplazada en `playing.png` porque está en medio del movimiento, y todas tienen el texto `M SOUND`.
 
-### 2026-12-19 · Claude Haiku 5.5 · fase 3
-
-Hecho: tareas 3.1 a 3.3 en `phase-3`. El destello es un `Flash` con color, pico y tiempo; al ganar
-es dorado. Las partículas frenan por segundo, no por fotograma. En pausa no avanzan ni los efectos
-ni `world_time`, pero sí `time`, que sigue para el texto.
-Comprobado: `cargo fmt --all --check` y `cargo clippy -D warnings` sin avisos; `cargo test
---workspace` pasa, con 3 tests nuevos en `fx.rs` y 1 en `app.rs`. La galería de Linux coincide con
-la base regenerada desde `634a31a` en todas las capturas salvo `paused.png`, como indica la tarea.
-Pendiente: comprobar lo anterior en Windows y revisar `paused.png` a mano.
