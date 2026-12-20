@@ -2,17 +2,16 @@
 
 ## Ahora
 
-- **Fase:** terminado. v1.0.0 publicada el 2026-12-19; revisión final en `context/REVIEW.md`.
-- **Rama:** `review-20261220`, creada desde `main` (d818f46). Pull request «Final review».
-- **Siguiente tarea:** ninguna del plan. Quedan las dos comprobaciones de Rares (abajo) y las mejoras
-  propuestas en `REVIEW.md`.
+- **Fase:** 6, icono de `snake.exe` en el Explorador. Plan propuesto el 2026-12-20; Rares lo aprueba al
+  fusionar el pull request de la rama `plan`.
+- **Rama:** `main` tras ese merge; `/forge-phase` crea `phase-6`.
+- **Siguiente tarea:** 6.1
+- **Bloqueos:** ninguno. Las tareas 4.7 y 5.4 de Rares no bloquean la fase 6.
+- **Línea de partida:** `bash .forge/check.sh` en la rama `plan`: `TODO OK`.
 - **Pendiente de Rares:**
   - **4.7:** dar el visto bueno a la curva de velocidad. Los sonidos ya se oyeron en Chrome.
-  - **5.4:** ver el icono en la barra de tareas con el `snake.exe` de la versión. Que no abra consola
-    ya está comprobado: la cabecera PE del `.exe` publicado dice subsistema 2 (GUI).
+  - **5.4:** ver el icono en la barra de tareas. Se puede mirar con el `snake.exe` de la v1.1.0 (6.6).
   - **GIF del README:** sigue el hueco `docs/play.gif`.
-- **Comprobado en GitHub (2026-12-20):** CI, Web y Release en verde; Pages sirve `index.html`,
-  `snake.wasm` y `mq_js_bundle.js`; la versión v1.0.0 tiene `snake.exe`. Licencia MIT en `LICENSE`.
 
 ## Situación del proyecto
 
@@ -34,6 +33,14 @@ Hecho: tareas y commits.
 Comprobado: qué se ejecutó y con qué resultado.
 Pendiente: lo que queda a medias, dudas para Rares.
 ```
+
+### 2026-12-20 · Claude Opus 5.5 · plan de la fase 6
+
+Hecho: `.forge/`, `.claude/settings.json`, hook, `AGENTS.md` y la fase 6 en `PLAN.md` y `SPEC.md`. Sin
+cambios en el código del juego.
+Comprobado: `check.sh` en verde; la fase entera en un prototipo fuera del repositorio (detalle en «Qué
+está comprobado» de `SPEC.md`); `shots.sh` detecta un cambio de color de la manzana.
+Pendiente: MSVC y Linux, que se comprueban en GitHub Actions con la 6.4; el Explorador (6.6).
 
 ### 2026-12-20 · Claude Sonnet 5.5 · revisión final
 Hecho: auditoría completa, `context/REVIEW.md`, y `PLAN.md` y `STATUS.md` al día. Sin cambios de código.
@@ -77,16 +84,3 @@ Comprobado: `cargo fmt --all --check` y `cargo clippy -D warnings` sin avisos; `
 --workspace` pasa, con 3 tests nuevos en `fx.rs` y 1 en `app.rs`. La galería de Linux coincide con
 la base regenerada desde `634a31a` en todas las capturas salvo `paused.png`, como indica la tarea.
 Pendiente: comprobar lo anterior en Windows y revisar `paused.png` a mano.
-
-### 2026-12-19 · Claude Haiku 5.5 · fase 2
-
-Hecho: tareas 2.1 a 2.5 en `phase-2`, en un solo commit. Se reparte el código en `app.rs`, `fx.rs`,
-`input.rs`, `gallery.rs` y `view/` (`mod`, `theme`, `board`, `snake`, `hud`, `panels`). `main.rs`
-queda en 68 líneas. `view/` no contiene ningún `&mut`. El test `labels_after_one_apple` está en
-`view/hud.rs`.
-Comprobado: `cargo fmt --all --check` sin diferencias; `cargo clippy --workspace --all-targets -- -D
-warnings` sin avisos; `cargo test --workspace` pasa (8 reglas, partida de referencia y textos del
-marcador). La galería coincide byte a byte con la regenerada desde `23bd8e9`: `title`, `playing`,
-`paused`, `gameover` y `won`.
-Pendiente: comprobar lo anterior en Windows. Tras el merge de esta fase, la fase 3 cambia la pausa y
-el destello dorado, así que la galería cambiará en esas capturas.

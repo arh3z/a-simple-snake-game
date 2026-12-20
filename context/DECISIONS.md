@@ -3,6 +3,24 @@
 Solo se añaden, la más reciente arriba. Si una deja de valer, no la borres: escribe otra que la
 sustituya. Formato: fecha, decisión, motivo y qué se descartó.
 
+### 2026-12-20 · El icono del ejecutable se genera en `build.rs` con `winresource`
+
+Rares autoriza `winresource` como dependencia de compilación solo en Windows. Motivo: el Explorador
+solo lee iconos que estén dentro del `.exe`. Va sin opciones por defecto, porque `toml` solo sirve
+para leer ajustes de `Cargo.toml` que no usamos. Se descartó subir un `.ico`: sería una copia del
+dibujo y un archivo de imagen en el repositorio. Las cuatro imágenes van sin comprimir, sin PNG, para
+no necesitar otra dependencia.
+
+### 2026-12-20 · Los colores del icono se repiten en `icon_art.rs`
+
+Motivo: `theme.rs` usa el `Color` de macroquad y `build.rs` no puede depender de él. Un test exige que
+los dos juegos de colores sean iguales.
+
+### 2026-12-20 · El proyecto usa `.forge/` y Haiku sube ramas
+
+Sustituye a «lo hace Rares» de `AGENTS.md`: `/forge-phase` sube `phase-N` y abre el pull request. El
+merge sigue siendo de Rares, y las etiquetas solo se crean en `/forge-review` con su sí.
+
 ### 2026-12-19 · Las partículas tienen su propio azar; los reinicios derivan la semilla
 
 Motivo: con un solo generador, un efecto visual cambiaba la manzana siguiente. Cada reinicio usa

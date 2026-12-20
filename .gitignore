@@ -8,3 +8,6 @@
 # Local toolchain settings for one machine
 /.cargo/config.toml
 /rust-toolchain.toml
+
+# Output of the .forge/ scripts
+/.forge/tmp/

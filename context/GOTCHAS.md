@@ -33,4 +33,12 @@ Cosas que no son obvias y ya han costado tiempo. Formato: síntoma, causa y solu
   la primera tecla, y un `glBindTexture … deleted texture` que sale una vez al arrancar.
 - **`eprintln!` no llega a la consola del navegador.** Usa `miniquad::error!` o `info!` y pasa los
   valores como argumentos: con `{nombre}` dentro del texto y sin argumentos no se sustituye.
-
+- **`cfg(windows)` dentro de `build.rs` es la máquina que compila, no la de destino.** Al compilar la
+  web en Windows se cumple. Por eso `build.rs` mira también `CARGO_CFG_TARGET_OS`.
+- **`winresource` no encuentra `windres` en este PC.** Con windows-gnu usa `windres.exe` y `ar.exe` del
+  `PATH`. Aquí los pone el paquete WinLibs de winget, no el w64devkit de `.cargo/config.toml`. Si
+  faltan, abre otra terminal o apunta las variables `WINDRES` y `AR` a esos programas.
+- **El Explorador enseña un icono viejo o genérico.** Guarda los iconos en caché por ruta. Copia el
+  `.exe` a otra carpeta o cámbiale el nombre.
+- **`shots.sh` dice IGUAL tras un cambio que se ve.** La copia base y la rama comparten carpeta de
+  compilación. No pongas `target-dir` en `.cargo/config.toml`.

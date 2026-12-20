@@ -1,10 +1,20 @@
 # Snake: instrucciones para asistentes de IA
 
-Juego Snake en Rust con macroquad. Se está refactorizando por fases: las reglas pasan a un
-crate sin dependencias (`core/`) y todo lo que se ve y se oye queda fuera de él.
+Juego Snake en Rust con macroquad, publicado desde la v1.0.0. Las reglas viven en un crate sin
+dependencias (`core/`) y todo lo que se ve y se oye queda fuera de él. Se trabaja por fases.
 
 Aquí trabajan modelos distintos que no comparten memoria. Lo que no quede escrito en
 `context/` se pierde para el siguiente.
+
+## Quién hace qué
+
+| Rol | Modelo | Cómo entra |
+| --- | --- | --- |
+| Plan y análisis | Opus | `/forge-plan` |
+| Implementar una fase | Haiku | `/forge-phase` |
+| Dudas y fallos que se repiten | Sonnet | subagente `forge-reviewer` |
+| Auditoría de cada fase y final | Opus | subagente `forge-auditor` y `/forge-review` |
+| Aprobar el plan, probar jugando, merge | Rares | tareas `[Rares]` de `PLAN.md` y botón de merge |
 
 ## Antes de escribir código
 
@@ -23,23 +33,30 @@ Aquí trabajan modelos distintos que no comparten memoria. Lo que no quede escri
 | `context/SPEC.md` | Contratos, valores esperados y criterios | Solo si Rares aprueba un cambio |
 | `context/DECISIONS.md` | Qué se decidió y por qué | Al tomar una decisión que otro podría deshacer |
 | `context/GOTCHAS.md` | Trampas conocidas y su solución | Al perder tiempo con algo que no era obvio |
+| `context/REVIEW.md` | Última revisión final y mejoras propuestas | Solo `/forge-review` |
+| `.forge/config.sh` | Comprobaciones, capturas y repositorio | Solo si `SPEC.md` lo pide |
 
 Si dos archivos se contradicen, manda `SPEC.md`. Avisa de la contradicción.
 
 ## Reglas
 
-1. Una fase por sesión. No adelantes tareas de fases posteriores.
-2. No cambies reglas ni números del juego, salvo los que pide la fase 4.
+1. Una fase por sesión, por rama (`phase-N`) y por pull request. No adelantes tareas de fases
+   posteriores.
+2. No cambies reglas ni números del juego, salvo los que pida `SPEC.md`.
 3. No debilites, borres ni reescribas un test o un valor esperado para que pase.
    Si no coincide, para y explícalo.
-4. Dependencias permitidas: `macroquad` 0.4 y, desde la fase 4, su opción `audio`. Ninguna más.
+4. Dependencias permitidas: `macroquad` 0.4 con su opción `audio` y, desde la fase 6, `winresource`
+   como dependencia de compilación solo en Windows. Ninguna más. `core/` sigue sin dependencias.
 5. Código, comentarios, commits y README en inglés. `context/` en español.
 6. Nada de `unwrap()` sobre archivos o datos externos. Nada de `unsafe`, salvo las dos
    funciones web de la fase 4.
-7. No hagas `git push`, no fusiones ramas, no crees etiquetas ni toques GitHub. Lo hace Rares.
-8. No uses `git commit --no-verify`, `git reset --hard` ni `git push --force`.
-9. Para y pregunta si una comprobación falla dos veces seguidas, si falla el enlazador o si
-   necesitas algo que no está en `SPEC.md`.
+7. git: un commit por tarea. Solo subes ramas `phase-N` o `review-*`, con
+   `git push -u origin <rama>`, y abres su pull request. Nunca fusiones, nunca subas a `main` y nunca
+   crees etiquetas, salvo `/forge-review` con el sí de Rares. El merge lo hace Rares.
+8. No uses `git commit --no-verify`, `git reset --hard`, `git push --force` ni `git rebase`.
+9. Si una comprobación falla dos veces seguidas, si falla el enlazador, si `SPEC.md` es ambiguo o si
+   necesitas algo que no está en él, pregunta al subagente `forge-reviewer`. Si no lo tienes o sigue
+   fallando, para, apúntalo en «Bloqueos» de `STATUS.md` y avisa a Rares.
 
 ## Si trabajas desde el chat de Claude
 
@@ -68,20 +85,19 @@ No digas que no hay Rust por mirar solo `device_bash`: ejecuta `cargo --version`
 
 ## Comprobaciones
 
-En PowerShell, desde la raíz:
+Desde la raíz. En Windows, con Git Bash:
 
-```powershell
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+```bash
+bash .forge/check.sh              # formato, clippy y tests; debe terminar en TODO OK
+bash .forge/shots.sh HEAD --same  # capturas iguales a las del último commit
+bash .forge/shots.sh              # capturas de la rama frente a main: cuáles cambian
 ```
 
-Comparación de pantallas, a partir de la tarea 0.5. Los hashes de cada pareja deben coincidir:
+`check.sh` ejecuta lo mismo que la integración continua: `cargo fmt --all --check`,
+`cargo clippy --workspace --all-targets -- -D warnings` y `cargo test --workspace`.
 
-```powershell
-cargo run -- --gallery shots/new
-Get-FileHash shots/base/*.png, shots/new/*.png | Format-Table Hash, Path
-```
+`shots.sh` compila la versión base en una copia temporal y compara los hashes. Deja las imágenes en
+`shots/base` y `shots/new`, y borra las que hubiera.
 
 ## Al terminar cada tarea
 
