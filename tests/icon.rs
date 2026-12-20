@@ -43,3 +43,17 @@ fn drawing_has_the_expected_pixels() {
     assert_eq!(at(156, 89), [138, 247, 171, 255], "near the head");
     assert_eq!(at(194, 184), [242, 64, 74, 255], "apple");
 }
+
+/// The bytes of every size are inside the executable that cargo has just built.
+#[cfg(windows)]
+#[test]
+fn exe_contains_every_size() {
+    let exe = std::fs::read(env!("CARGO_BIN_EXE_snake")).expect("read snake.exe");
+    for size in SIZES {
+        let dib = ico::dib(size, &icon_art::render(size));
+        assert!(
+            exe.windows(dib.len()).any(|w| w == dib),
+            "{size} px image missing from snake.exe"
+        );
+    }
+}

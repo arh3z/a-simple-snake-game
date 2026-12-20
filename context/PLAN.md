@@ -73,7 +73,7 @@ línea y la galería coincide con `shots/base`.
 
 - [x] 6.1 Separar el dibujo del icono de macroquad
 - [x] 6.2 Escribir el formato `.ico`
-- [ ] 6.3 `build.rs` mete el icono en `snake.exe`
+- [x] 6.3 `build.rs` mete el icono en `snake.exe`
 - [ ] 6.4 Comprobar Windows (MSVC) en la integración continua
 - [ ] 6.5 Versión 1.1.0 y documentación
 - [ ] 6.6 [Rares] Ver el icono en el Explorador con el `snake.exe` de la v1.1.0

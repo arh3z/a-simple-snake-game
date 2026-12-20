@@ -4,7 +4,7 @@
 
 - **Fase:** 6, icono de `snake.exe` en el Explorador. Plan fusionado (PR #8).
 - **Rama:** `phase-6`.
-- **Siguiente tarea:** 6.3
+- **Siguiente tarea:** 6.4
 - **Bloqueos:** ninguno. Las tareas 4.7 y 5.4 de Rares no bloquean la fase 6.
 - **Línea de partida:** `bash .forge/check.sh` en la rama `plan`: `TODO OK`.
 - **Pendiente de Rares:**
