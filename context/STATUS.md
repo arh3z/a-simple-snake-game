@@ -2,12 +2,13 @@
 
 ## Ahora
 
-- **Fase:** 6, icono de `snake.exe` en el Explorador. Terminada: 6.1 a 6.6 (Rares confirmó la 6.6).
-- **Rama:** `phase-6`.
-- **Siguiente tarea:** ninguna. C1 a C3 añadidas al PR #9; tras el merge, `/forge-review v1.1.0`.
+- **Fase:** terminado. Fases 0 a 6 y cambios C1 a C3 fusionados en `main` (473cc0e).
+- **Versión:** v1.0.0 publicada; v1.1.0 revisada (`context/REVIEW.md`), pendiente de etiquetar.
+- **Rama:** `review-20261220-v1.1.0`, pull request «Final review».
+- **Siguiente tarea:** ninguna del plan. Publicar v1.1.0 con `/forge-review v1.1.0` tras el merge.
 - **Bloqueos:** ninguno.
-- **Línea de partida:** `bash .forge/check.sh` en `main` (fase 6 empezada): `TODO OK`.
-- **Pendiente de Rares:** el GIF del README (`docs/play.gif`). 4.7, 5.4 y 6.6 confirmadas.
+- **Pendiente de Rares:** probar en el juego C2 y C3, mirar el `snake.exe` de la v1.1.0 cuando salga
+  y el GIF del README (`docs/play.gif`).
 
 ## Situación del proyecto
 
@@ -30,6 +31,13 @@ Hecho: tareas y commits.
 Comprobado: qué se ejecutó y con qué resultado.
 Pendiente: lo que queda a medias, dudas para Rares.
 ```
+
+### 2026-12-20 · Claude Sonnet 5.5 · revisión final v1.1.0
+
+Hecho: auditoría del proyecto entero y `context/REVIEW.md`. Sin cambios de código.
+Comprobado: `check.sh` en verde (28 tests); release y wasm32 compilan; CI y Web en verde; Pages y
+enlaces responden 200.
+Pendiente: etiquetar v1.1.0 tras el merge, si Rares dice que sí.
 
 ### 2026-12-20 · Claude Sonnet 5.5 · cambios C1 a C3
 
@@ -61,16 +69,3 @@ Pendiente: MSVC y Linux, que se comprueban en GitHub Actions con la 6.4; el Expl
 Hecho: auditoría completa, `context/REVIEW.md`, y `PLAN.md` y `STATUS.md` al día. Sin cambios de código.
 Comprobado: fmt, clippy y tests (12 + 1 + 8) sin fallos; CI, Web y Release en verde; la web responde.
 Pendiente: 4.7, el icono de 5.4 y el GIF del README.
-
-### 2026-12-19 · Claude Haiku 5.5 · fase 5
-
-Hecho: tarea 5.1 (cámara `camera()` y `draw_label` con `camera_font_scale`), 5.5 (README en inglés).
-Escritos sin comprobar: `web/index.html` y `mq_js_bundle.js` (copiado del crate 0.4.16), los dos
-workflows de `.github/workflows/`, y el icono generado en código (`src/icon.rs`) con
-`windows_subsystem` en `main.rs`.
-Comprobado: `cargo fmt --all --check` y `cargo clippy -D warnings` sin avisos; `cargo test --workspace`
-pasa (12 en `main`, incluidos 2 nuevos del icono). La galería coincide con la base de la fase 4 solo
-en los bordes de las letras, y se renovó `shots/base`. El icono de 64 px se vio como imagen. El YAML
-de los workflows es válido.
-Pendiente: compilar para `wasm32` y probar la web en Chrome (5.2); ejecutar los dos workflows en
-GitHub (5.3); el icono y la consola en Windows (5.4); la licencia del proyecto.
