@@ -2,33 +2,27 @@
 
 ## Ahora
 
-- **Fase:** 5, publicar. Tareas 5.1, 5.2 y 5.5 hechas en `phase-5`. Las 5.3 y 5.4 tienen el código
-  escrito, pero no están comprobadas. 5.6 la hace Rares.
-- **Rama:** `phase-5`, creada desde `main` (0516c70). Pull request abierto por Rares.
-- **Siguiente tarea:** 5.3 (activar Pages con origen «GitHub Actions» y ver el workflow Web tras el
-  merge) y 5.4 (icono y consola en Windows).
-- **Bloqueos:**
-  - **Web comprobada en el PC de Rares (5.2):** compila para `wasm32`; en Chrome se ve entera a
-    900 × 600, el récord sobrevive a recargar y los sonidos se oyen tras la primera tecla. Al
-    principio pareció que el de choque no sonaba; un diagnóstico en la consola mostró que carga y se
-    reproduce, y Rares confirmó después que se oye. El experimento y los mensajes se han quitado.
-  - **La nube no compila para `wasm32`:** el proxy rechaza `static.rust-lang.org` (403). Se compila
-    en el PC de Rares con los comandos de `SPEC.md` (5.2).
-  - **Workflows sin ejecutar.** `checkout@v7` funciona (el CI del pull request pasa).
-    `upload-pages-artifact@v5` y `deploy-pages@v5` existen según sus páginas de versiones, pero
-    `web.yml` y `release.yml` no se han ejecutado nunca.
-  - **Icono y consola sin probar en Windows.** El icono se ha visto como imagen de 64 px, no en la
-    barra de tareas. `windows_subsystem` se comprueba con una compilación `--release`.
-  - **Licencia:** el repositorio no tiene archivo de licencia y el README no menciona ninguna.
-    Rares decide antes de la versión 1.0.0. Falta también el GIF del README.
+- **Fase:** terminado. v1.0.0 publicada el 2026-12-19; revisión final en `context/REVIEW.md`.
+- **Rama:** `review-20261220`, creada desde `main` (d818f46). Pull request «Final review».
+- **Siguiente tarea:** ninguna del plan. Quedan las dos comprobaciones de Rares (abajo) y las mejoras
+  propuestas en `REVIEW.md`.
+- **Pendiente de Rares:**
+  - **4.7:** dar el visto bueno a la curva de velocidad. Los sonidos ya se oyeron en Chrome.
+  - **5.4:** ver el icono en la barra de tareas con el `snake.exe` de la versión. Que no abra consola
+    ya está comprobado: la cabecera PE del `.exe` publicado dice subsistema 2 (GUI).
+  - **GIF del README:** sigue el hueco `docs/play.gif`.
+- **Comprobado en GitHub (2026-12-20):** CI, Web y Release en verde; Pages sirve `index.html`,
+  `snake.wasm` y `mq_js_bundle.js`; la versión v1.0.0 tiene `snake.exe`. Licencia MIT en `LICENSE`.
 
 ## Situación del proyecto
 
 El núcleo está en `core/` (`snake-core`, sin dependencias): `World`, `Rules`, `Rng`, `Cell` y `Dir`.
 `src/app.rs` es el único que avanza el mundo; `src/view/` solo dibuja y no recibe `&mut`; `src/fx.rs`
-reacciona a eventos; `src/input.rs` lee teclas; `src/gallery.rs` escribe las capturas. `src/main.rs`
-tiene 68 líneas. Los tests de reglas y la partida de referencia están en `core/tests/`. Todavía no hay
-versión web.
+reacciona a eventos; `src/input.rs` lee teclas; `src/gallery.rs` escribe las capturas; `src/audio.rs` genera los sonidos,
+`src/record.rs` guarda el récord y `src/icon.rs` dibuja el icono. `src/main.rs`
+tiene menos de 100 líneas. Los tests de reglas y la partida de referencia están en `core/tests/`. La
+versión web está en `web/` y se publica en GitHub Pages con cada push a `main`; las etiquetas `v*`
+publican `snake.exe`.
 
 ## Últimas sesiones
 
@@ -40,6 +34,11 @@ Hecho: tareas y commits.
 Comprobado: qué se ejecutó y con qué resultado.
 Pendiente: lo que queda a medias, dudas para Rares.
 ```
+
+### 2026-12-20 · Claude Sonnet 5.5 · revisión final
+Hecho: auditoría completa, `context/REVIEW.md`, y `PLAN.md` y `STATUS.md` al día. Sin cambios de código.
+Comprobado: fmt, clippy y tests (12 + 1 + 8) sin fallos; CI, Web y Release en verde; la web responde.
+Pendiente: 4.7, el icono de 5.4 y el GIF del README.
 
 ### 2026-12-19 · Claude Haiku 5.5 · fase 5
 
@@ -91,29 +90,3 @@ marcador). La galería coincide byte a byte con la regenerada desde `23bd8e9`: `
 `paused`, `gameover` y `won`.
 Pendiente: comprobar lo anterior en Windows. Tras el merge de esta fase, la fase 3 cambia la pausa y
 el destello dorado, así que la galería cambiará en esas capturas.
-
-### 2026-12-19 · Claude Haiku 5.5 · fase 1
-
-Hecho: tareas 1.1 a 1.3 en `phase-1`, creada desde `main`. `core/` tiene `World`, `Rules`, `Rng`,
-`Cell` y `Dir`; `Game` contiene un `World` y las partículas usan un `Rng` aparte.
-Comprobado: `cargo test --workspace` pasa (8 reglas, 1 partida de referencia con las semillas
-1, 7 y 42 de `SPEC.md`). `cargo clippy -D warnings` y `cargo fmt --check` sin avisos. La galería
-coincide con la regenerada desde `9aed0bf`. `cargo tree -p snake-core` muestra una sola línea.
-Pendiente: comprobar lo anterior en Windows. Las tres tareas van en un solo commit, porque los tests
-de `World` necesitan `Rules`, `Rng` y `Cell` a la vez.
-
-### 2026-12-19 · Claude Haiku 5.5 · fase 0
-
-Hecho: tareas 0.1 a 0.8, un commit por tarea en `phase-0`. Se trabajó en un clon de la rama en la
-nube, a partir de un paquete de git del repositorio de Rares.
-Comprobado: `cargo fmt --all --check` sin diferencias; `cargo clippy --workspace --all-targets -- -D
-warnings` sin avisos; `cargo test --workspace` con 8 tests en verde. Al quitar la comprobación de
-paredes y el choque con el cuerpo, falla el test correspondiente; después se restauró el código. La
-galería se generó dos veces con los mismos hashes, y tras la tarea 0.6 sale igual que antes.
-Pendiente: ver Bloqueos. Falta que Rares compruebe en Windows, suba la rama y abra el pull request.
-
-### 2026-12-19 · Claude Opus 5.5 · preparación
-
-Hecho: análisis del código, plan, especificación y esta carpeta. No se ha cambiado el código.
-Comprobado: los valores de `SPEC.md` salen de ejecutar prototipos en Linux con Rust 1.97.
-Pendiente: confirmar en Windows el sonido (fase 4) y los flujos de GitHub (0.7 y 5.3).

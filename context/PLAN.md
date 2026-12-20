@@ -52,7 +52,8 @@ línea y la galería coincide con `shots/base`.
 - [x] 4.4 Récord guardado
 - [x] 4.5 Nueva curva de velocidad
 - [x] 4.6 Documentación al día
-- [ ] 4.7 Rares juega y da el visto bueno a la curva y los sonidos
+- [ ] 4.7 Rares juega y da el visto bueno a la curva y los sonidos (sonidos oídos en Chrome; falta
+  el visto bueno a la curva)
 
 **Terminada cuando:** el récord sobrevive a cerrar y abrir, y la tarea 4.7 está hecha.
 
@@ -60,9 +61,9 @@ línea y la galería coincide con `shots/base`.
 
 - [x] 5.1 Escalar el juego a la ventana
 - [x] 5.2 Página web
-- [ ] 5.3 Publicación automática: web y ejecutable
-- [ ] 5.4 Icono y ejecutable sin consola
+- [x] 5.3 Publicación automática: web y ejecutable
+- [ ] 5.4 Icono y ejecutable sin consola (sin consola comprobado; falta ver el icono en Windows)
 - [x] 5.5 README en inglés
-- [ ] 5.6 Rares publica el repositorio y la versión 1.0.0
+- [x] 5.6 Rares publica el repositorio y la versión 1.0.0
 
 **Terminada cuando:** otra persona abre el enlace y juega, o descarga el `.exe`, sin instalar Rust.
