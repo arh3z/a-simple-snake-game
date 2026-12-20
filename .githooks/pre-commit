@@ -1,7 +1,14 @@
 #!/bin/sh
 # Code and context travel together: reject code commits that leave context/ untouched.
+# Code paths come from FORGE_CODE_REGEX in .forge/config.sh.
+regex='^(src|web|\.github)/'
+if [ -f .forge/config.sh ]; then
+  r=$(sed -n "s/^FORGE_CODE_REGEX='\(.*\)'$/\1/p" .forge/config.sh)
+  [ -n "$r" ] && regex="$r"
+fi
+
 files=$(git diff --cached --name-only)
-code=$(printf '%s\n' "$files" | grep -E '^(src|core|web|\.github)/|^Cargo\.toml$')
+code=$(printf '%s\n' "$files" | grep -E "$regex")
 context=$(printf '%s\n' "$files" | grep '^context/')
 
 if [ -n "$code" ] && [ -z "$context" ]; then

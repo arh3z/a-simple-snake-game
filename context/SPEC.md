@@ -26,15 +26,25 @@ src/
   audio.rs              fase 4
   record.rs             fase 4
   gallery.rs            opción --gallery
+  icon.rs               icono de la ventana (fase 5)
+  icon_art.rs           dibujo del icono, sin macroquad (fase 6)
   view/mod.rs           draw(): orden de dibujo
   view/theme.rs         medidas de pantalla y colores
   view/board.rs  view/snake.rs  view/hud.rs  view/panels.rs
+build.rs                mete el icono en snake.exe (fase 6)
+build/ico.rs            formato .ico, sin dependencias (fase 6)
+tests/icon.rs           tests del .ico y del ejecutable (fase 6)
 web/                    fase 5: index.html y mq_js_bundle.js
 .github/workflows/      ci.yml en la fase 0; web.yml y release.yml en la fase 5
+.forge/                 comprobaciones y capturas
 ```
 
+**Dependencias permitidas:** `macroquad` 0.4 con `audio` y `snake-core`. Desde la fase 6, además,
+`winresource` 0.1.34 sin sus opciones por defecto, como dependencia de compilación y solo en Windows.
+
 `shots/base` guarda la galería de referencia y `shots/new` la recién generada. Ninguna de las dos
-se sube a git. Cuando una tarea dice «renueva `shots/base`», copia `shots/new` encima después de
+se sube a git. Desde la fase 6 las genera `bash .forge/shots.sh`, y no hace falta renovar nada a
+mano. En las fases anteriores, cuando una tarea dice «renueva `shots/base`», copia `shots/new` encima después de
 mirar las imágenes.
 
 ---
@@ -483,6 +493,184 @@ Rares; deja el hueco indicado.
 
 ---
 
+## Fase 6: icono de `snake.exe` en el Explorador
+
+El `snake.exe` de la v1.0.0 no lleva ningún icono dentro: `Conf::icon` solo cambia el de la ventana.
+`build.rs` generará un `.ico` con el mismo dibujo y lo meterá en el ejecutable. No se añade ninguna
+imagen al repositorio: el `.ico` se escribe en `OUT_DIR`, dentro de `target/`.
+
+**Capturas:** iguales en todas las tareas (`bash .forge/shots.sh HEAD --same`).
+
+### 6.1 Separar el dibujo del icono de macroquad
+
+Archivos: `src/icon_art.rs` (nuevo), `src/icon.rs`, `src/main.rs` (`mod icon_art;`).
+
+`build.rs` no puede usar macroquad, así que el dibujo pasa a `src/icon_art.rs`, sin ningún `use`:
+
+- Constantes públicas de tipo `[f32; 3]`, con los valores de `theme.rs`:
+  `BG = [0.043, 0.055, 0.071]`, `HEAD = [0.55, 0.98, 0.68]`, `TAIL = [0.10, 0.48, 0.29]`,
+  `FOOD = [0.95, 0.25, 0.29]`.
+- `pub fn render(size: usize) -> Vec<u8>` y sus funciones privadas, movidas desde `icon.rs` sin cambiar
+  las cuentas: `BODY`, `APPLE`, `pixel`, `in_tile`, `distance_to_body` y `distance_to_segment`.
+- `fn mix(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3]` y `fn bytes(c: [f32; 3]) -> [u8; 3]`, privadas,
+  sustituyen a las que usaban `Color`.
+
+En `src/icon.rs` quedan `icon()`, que no cambia, y los tests. Los dos tests actuales se conservan.
+Test nuevo, `art_colours_match_the_theme`: `BG`, `HEAD`, `TAIL` y `FOOD` son iguales a los campos
+`r`, `g` y `b` de `C_BG`, `C_HEAD`, `C_TAIL` y `C_FOOD`.
+
+### 6.2 Escribir el formato `.ico`
+
+Archivos: `build/ico.rs` y `tests/icon.rs` (nuevos). `build/ico.rs` no usa nada fuera de `std`:
+
+- `pub fn encode(images: &[(usize, Vec<u8>)]) -> Vec<u8>`: el archivo completo. Cada imagen es
+  `(lado, píxeles)`, con los píxeles como los da `render`: RGBA, por filas desde arriba.
+- `pub fn dib(size: usize, rgba: &[u8]) -> Vec<u8>`: los bytes de una sola imagen.
+
+Formato, con todos los números en little-endian:
+
+| Parte | Bytes | Contenido |
+| --- | --- | --- |
+| Cabecera | 6 | `u16` 0, `u16` 1 (icono), `u16` número de imágenes |
+| Entrada, una por imagen | 16 | `u8` ancho, `u8` alto (256 se escribe 0), `u8` 0, `u8` 0, `u16` 1, `u16` 32, `u32` longitud del `dib`, `u32` posición del `dib` en el archivo |
+| `dib`: cabecera | 40 | `u32` 40, `u32` lado, `u32` 2 × lado, `u16` 1, `u16` 32 y 24 bytes a 0 |
+| `dib`: color | lado × lado × 4 | BGRA, filas de abajo arriba |
+| `dib`: máscara | lado × `lado.div_ceil(32) * 4` | 1 bit por píxel, filas de abajo arriba, primer píxel en el bit alto; 1 si el alfa es 0 |
+
+Los `dib` van seguidos, en el mismo orden que las entradas. No uses PNG para el de 256.
+
+`tests/icon.rs` incluye los dos archivos con `#[path = "../build/ico.rs"] mod ico;` y
+`#[path = "../src/icon_art.rs"] mod icon_art;`. Tests, con los tamaños 16, 32, 48 y 256:
+
+`ico_lists_the_four_sizes`: el archivo mide 285478 bytes y empieza por `0 0 1 0 4 0`.
+
+| Entrada | Ancho escrito | Longitud | Posición |
+| --- | --- | --- | --- |
+| 16 | 16 | 1128 | 70 |
+| 32 | 32 | 4264 | 1198 |
+| 48 | 48 | 9640 | 5462 |
+| 256 | 0 | 270376 | 15102 |
+
+`drawing_has_the_expected_pixels`, en `render(256)`:
+
+| Píxel (x, y) | Qué es | RGBA |
+| --- | --- | --- |
+| (0, 0) | esquina | 0, 0, 0, 0 |
+| (128, 10) | fondo | 11, 14, 18, 255 |
+| (64, 160) | cola | 26, 123, 74, 255 |
+| (156, 89) | cerca de la cabeza | 138, 247, 171, 255 |
+| (194, 184) | manzana | 242, 64, 74, 255 |
+
+### 6.3 `build.rs` mete el icono en `snake.exe`
+
+Archivos: `Cargo.toml`, `Cargo.lock`, `build.rs` (nuevo), `tests/icon.rs`.
+
+En `Cargo.toml`, antes de `[profile.release]`:
+
+```toml
+[target.'cfg(windows)'.build-dependencies]
+winresource = { version = "0.1.34", default-features = false }
+```
+
+`build.rs`, tal cual:
+
+```rust
+//! Gives `snake.exe` its icon. Other targets, such as the web build, need nothing.
+
+fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=build/ico.rs");
+    println!("cargo:rerun-if-changed=src/icon_art.rs");
+    #[cfg(windows)]
+    windows::embed_icon();
+}
+
+/// `cfg(windows)` is the machine that compiles; `CARGO_CFG_TARGET_OS` is where the game will run.
+#[cfg(windows)]
+mod windows {
+    use std::{env, fs, path::Path};
+
+    #[path = "../build/ico.rs"]
+    mod ico;
+    #[path = "../src/icon_art.rs"]
+    mod icon_art;
+
+    const SIZES: [usize; 4] = [16, 32, 48, 256];
+
+    pub fn embed_icon() {
+        if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+            return;
+        }
+        let images = SIZES.map(|size| (size, icon_art::render(size)));
+        let out_dir = env::var("OUT_DIR").expect("cargo sets OUT_DIR");
+        let path = Path::new(&out_dir).join("snake.ico");
+        fs::write(&path, ico::encode(&images)).expect("write snake.ico");
+        winresource::WindowsResource::new()
+            .set_icon(&path.to_string_lossy())
+            .compile()
+            .expect("embed the icon in snake.exe");
+    }
+}
+```
+
+Aquí `expect` es correcto: si el icono no se puede generar, la compilación debe fallar.
+
+Test nuevo en `tests/icon.rs`, solo con `#[cfg(windows)]`: `exe_contains_every_size` lee el archivo
+`env!("CARGO_BIN_EXE_snake")` y comprueba, para cada tamaño, que contiene seguidos todos los bytes de
+`ico::dib(size, &icon_art::render(size))`.
+
+Comprobaciones, además de `check.sh` y las capturas:
+
+1. Quita la llamada `windows::embed_icon();` de `main` (pon `let _ = windows::embed_icon;` para que
+   compile) y ejecuta `cargo test --test icon`: debe fallar solo `exe_contains_every_size`, con
+   «16 px image missing from snake.exe». Deshaz el cambio.
+2. `cargo build --release` termina sin errores.
+3. La versión web sigue compilando:
+   `RUSTFLAGS="-C link-arg=--allow-undefined" cargo build --release --target wasm32-unknown-unknown`.
+4. `git status` no muestra ningún `.ico`.
+
+### 6.4 Comprobar Windows (MSVC) en la integración continua
+
+Archivo: `.github/workflows/ci.yml`. El ejecutable que se publica lo compila MSVC, que usa otro
+compilador de recursos (`rc.exe`), y hoy eso solo se prueba al publicar. Añade este trabajo después
+de `test`, sin tocar lo demás:
+
+```yaml
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace
+      - run: cargo build --release
+```
+
+Solo se puede comprobar con la rama subida. Tras abrir el pull request, mira
+`gh run list --branch phase-6` hasta que termine: los trabajos `test` y `windows` deben salir en
+verde. Si `windows` falla, lee `gh run view <id> --log-failed` y corrígelo en la misma rama, sin
+quitar el test. Si no se arregla, aplica la regla 9 de `AGENTS.md`.
+
+### 6.5 Versión 1.1.0 y documentación
+
+- `Cargo.toml`: `version = "1.1.0"` en el paquete `snake`; `Cargo.lock` cambia al compilar. Windows
+  muestra esa versión en las propiedades de `snake.exe`. `core/Cargo.toml` no cambia.
+- `README.md`, en «Everything is procedural», detrás de «The art, the icon and the three sounds are
+  generated in code.», añade: «`build.rs` draws the same icon into `snake.exe`, so Explorer shows it
+  too.»
+- `context/STATUS.md`, «Situación del proyecto»: `src/icon_art.rs`, `build.rs` y `build/ico.rs`.
+
+### 6.6 [Rares] Ver el icono en el Explorador
+
+Después del merge, publica con `/forge-review v1.1.0`. Descarga el `snake.exe` de la v1.1.0 en una
+carpeta nueva y mírala en el Explorador con iconos pequeños, medianos y muy grandes: debe verse la
+serpiente verde con la manzana roja sobre fondo oscuro. Si sale un icono genérico, cambia el nombre
+del archivo: el Explorador guarda en caché los iconos por ruta. De paso, al abrirlo, mira el icono de
+la barra de tareas (5.4).
+
+**Terminada cuando:** lo mismo que en `PLAN.md`.
+
+---
+
 ## Qué está comprobado
 
 - **Ejecutado en Linux con Rust 1.97:** los valores de los tests, la galería repetible y su igualdad
@@ -490,3 +678,11 @@ Rares; deja el hueco indicado.
   versión web con récord en Chrome.
 - **Sin ejecutar:** el enlazado con sonido en Windows, los tres flujos de GitHub, los textos con
   `camera_font_scale`, el icono y cómo suenan los efectos.
+- **Fase 6, ejecutado en el Windows de Rares** con un prototipo fuera del repositorio (Rust 1.100.1,
+  windows-gnu, winresource 0.1.34): clippy sin avisos; 13 + 3 + 8 + 1 tests; `render` da los mismos
+  píxeles que el código actual en 16, 32, 48, 64 y 256; las cinco capturas iguales; el fallo del test
+  al quitar la llamada; la versión release y la de wasm32 compilan. Windows extrae del `snake.exe`
+  release los cuatro tamaños y se miraron; del `snake.exe` de la v1.0.0 no extrae ninguno.
+- **Fase 6, sin ejecutar:** la compilación con MSVC (este PC no tiene `rc.exe`; lo comprueba la 6.4),
+  la compilación en Linux con `build.rs` (la comprueban los trabajos `test` y Web) y cómo se ve en el
+  Explorador (6.6).
